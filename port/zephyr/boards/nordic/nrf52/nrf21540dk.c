@@ -15,6 +15,9 @@
 
 #include "fem.h"
 
+/* TX power applied when the sat radio is enabled */
+static int8_t _sat_power;
+
 int hubble_sat_board_init(void)
 {
 	hubble_board_fem_setup();
@@ -23,8 +26,14 @@ int hubble_sat_board_init(void)
 
 int hubble_sat_board_enable(void)
 {
-	/* Set power, enable pa ... */
-	return hubble_sat_soc_enable();
+	int ret;
+
+	ret = hubble_sat_soc_enable();
+	if (ret == 0) {
+		ret = hubble_sat_soc_power_set(_sat_power);
+	}
+
+	return ret;
 }
 
 int hubble_sat_board_disable(void)
@@ -47,7 +56,14 @@ int hubble_sat_board_packet_send(const struct hubble_sat_packet_frames *packet)
 
 int hubble_sat_board_power_set(int8_t power)
 {
-	return hubble_sat_soc_power_set(power);
+	int ret = hubble_sat_soc_power_set(power);
+
+	if (ret != 0) {
+		return ret;
+	}
+
+	_sat_power = power;
+	return 0;
 }
 
 int hubble_sat_board_cw_start(uint8_t channel)

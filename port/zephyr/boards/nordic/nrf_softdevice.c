@@ -20,6 +20,9 @@
 #include <hal/nrf_dppi.h>
 #endif
 #include <hal/nrf_timer.h>
+#ifdef CONFIG_SOC_COMPATIBLE_NRF5340_CPUNET
+#include <hal/nrf_vreqctrl.h>
+#endif
 
 #include <mpsl_timeslot.h>
 #include <mpsl_hwres.h>
@@ -28,6 +31,7 @@
 #endif
 
 #include <errno.h>
+#include <stdbool.h>
 #include <stdint.h>
 
 /* Time between TXEN -> READY is ~40us with fast ramp-up */
@@ -76,8 +80,8 @@ int hubble_nrf_lib_frequency_set(uint8_t channel, uint8_t step);
 int hubble_nrf_lib_enable(void);
 int hubble_nrf_lib_disable(void);
 
-/* TX power applied at the start of every timeslot. */
-nrf_radio_txpower_t _sat_power = RADIO_TXPOWER_TXPOWER_0dBm;
+/* Signature of private function needed by softdevice implementation */
+void hubble_nrf_sat_soc_power_apply(void);
 
 /**
  * This semaphore is used to protect a packet transmission and avoid
@@ -124,6 +128,11 @@ static mpsl_timeslot_request_t _ts_request = {
 };
 
 static mpsl_timeslot_signal_return_param_t _ts_return;
+
+#ifdef CONFIG_SOC_COMPATIBLE_NRF5340_CPUNET
+/* Radio high-voltage setting in use before the timeslot */
+static bool _normal_high_voltage;
+#endif
 
 #ifdef CONFIG_MPSL_FEM_API_AVAILABLE
 /* PA activation is driven off SAT_TIMER along with TASKS_TXEN */
@@ -236,7 +245,11 @@ static void _radio_tx_start(void)
 
 	nrf_radio_fast_ramp_up_enable_set(NRF_RADIO, true);
 	nrf_radio_mode_set(NRF_RADIO, NRF_RADIO_MODE_BLE_1MBIT);
-	nrf_radio_txpower_set(NRF_RADIO, _sat_power);
+#ifdef CONFIG_SOC_COMPATIBLE_NRF5340_CPUNET
+	_normal_high_voltage =
+		nrf_vreqctrl_radio_high_voltage_check(NRF_VREQCTRL);
+#endif
+	hubble_nrf_sat_soc_power_apply();
 
 	nrf_radio_shorts_set(NRF_RADIO, NRF_RADIO_SHORT_READY_START_MASK);
 
@@ -291,6 +304,10 @@ static void _radio_tx_stop(void)
 	nrf_radio_int_disable(NRF_RADIO, ~0U);
 	nrf_radio_shorts_set(NRF_RADIO, 0);
 	nrf_radio_event_clear(NRF_RADIO, NRF_RADIO_EVENT_DISABLED);
+
+#ifdef CONFIG_SOC_COMPATIBLE_NRF5340_CPUNET
+	nrf_vreqctrl_radio_high_voltage_set(NRF_VREQCTRL, _normal_high_voltage);
+#endif
 
 	irq_disable(DT_IRQN(RADIO_NODE));
 
