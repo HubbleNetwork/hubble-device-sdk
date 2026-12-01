@@ -504,17 +504,11 @@ cloned the Hubble Device SDK, and click <strong>Finish</strong>.</p></li>
 <span class="nv">$SLT</span><span class="w"> </span>install<span class="w"> </span>simplicity-sdk<span class="w"> </span>slc-cli<span class="w"> </span>gcc-arm-none-eabi<span class="w"> </span>commander
 </pre></div>
 </div>
-<p>SLC discovers extensions under the Simplicity SDK’s <code class="docutils literal notranslate"><span class="pre">extension</span></code>
-directory. Set the paths, then link the Hubble Device SDK there and
-register it as trusted:</p>
+<p>Set the paths used by SLC later:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">HUBBLE_SDK</span><span class="o">=</span>/path/to/hubble-device-sdk
 <span class="nb">export</span><span class="w"> </span><span class="nv">SISDK</span><span class="o">=</span>/path/to/simplicity_sdk
 <span class="nb">export</span><span class="w"> </span><span class="nv">SLC</span><span class="o">=</span>/path/to/slc_cli/slc
 <span class="nb">export</span><span class="w"> </span><span class="nv">COMMANDER</span><span class="o">=</span>/path/to/commander
-
-mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$SISDK</span>/extension
-ln<span class="w"> </span>-s<span class="w"> </span><span class="nv">$HUBBLE_SDK</span><span class="w"> </span><span class="nv">$SISDK</span>/extension/hubble-device-sdk
-<span class="nv">$SLC</span><span class="w"> </span>signature<span class="w"> </span>trust<span class="w"> </span>-extpath<span class="w"> </span><span class="nv">$SISDK</span>/extension/hubble-device-sdk
 </pre></div>
 </div>
 </div></div>
@@ -925,7 +919,7 @@ their effect on power consumption.</p>
 <p>See the Silicon Labs <a class="reference external" href="https://docs.silabs.com/ss-vscode/latest/ss-vscode-projects/build-flash-debug-project#build-flash-or-debug-a-project">Build, Flash, or Debug a Project</a> guide for more
 details.</p>
 </div><div aria-labelledby="tab-2-2-1" class="sphinx-tabs-panel" hidden="true" id="panel-2-2-1" name="2-1" role="tabpanel" tabindex="0"><p>Generate a Makefile project, then build it:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">$SLC</span><span class="w"> </span>generate<span class="w"> </span>--sdk<span class="w"> </span><span class="nv">$SISDK</span><span class="w"> </span>-tlcn<span class="w"> </span>gcc<span class="w"> </span>-o<span class="w"> </span>makefile<span class="w"> </span>-cp<span class="w"> </span><span class="se">\</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">$SLC</span><span class="w"> </span>generate<span class="w"> </span>--sdk-package-path<span class="w"> </span><span class="nv">$SISDK</span>,<span class="nv">$HUBBLE_SDK</span><span class="w"> </span>-tlcn<span class="w"> </span>gcc<span class="w"> </span>-o<span class="w"> </span>makefile<span class="w"> </span>-cp<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>-p<span class="w"> </span>&lt;your-app&gt;.slcp<span class="w"> </span>-d<span class="w"> </span>&lt;output-dir&gt;<span class="w"> </span>--with<span class="w"> </span>&lt;board&gt;
 
 <span class="nb">cd</span><span class="w"> </span>&lt;output-dir&gt;

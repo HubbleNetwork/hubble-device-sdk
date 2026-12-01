@@ -469,15 +469,7 @@ you want to use.</p></li>
 cloned the Hubble Device SDK, and click <strong>Finish</strong>.</p></li>
 <li><p>In the <strong>Verify SDK Extensions</strong> dialog, click <strong>Trust</strong>.</p></li>
 </ol>
-</div><div aria-labelledby="tab-1-1-1" class="sphinx-tabs-panel" hidden="true" id="panel-1-1-1" name="1-1" role="tabpanel" tabindex="0"><p>SLC discovers extensions under the Simplicity SDK’s <code class="docutils literal notranslate"><span class="pre">extension</span></code>
-directory. Link the Hubble Device SDK there and register the extension
-as trusted:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$SISDK</span>/extension
-ln<span class="w"> </span>-s<span class="w"> </span><span class="nv">$HUBBLE_SDK</span><span class="w"> </span><span class="nv">$SISDK</span>/extension/hubble-device-sdk
-
-<span class="nv">$SLC</span><span class="w"> </span>signature<span class="w"> </span>trust<span class="w"> </span>-extpath<span class="w"> </span><span class="nv">$SISDK</span>/extension/hubble-device-sdk
-</pre></div>
-</div>
+</div><div aria-labelledby="tab-1-1-1" class="sphinx-tabs-panel" hidden="true" id="panel-1-1-1" name="1-1" role="tabpanel" tabindex="0"><p>No command line installation steps needed.</p>
 </div></div>
 </section>
 <section id="adding-hubble-network-to-a-project">
@@ -551,16 +543,16 @@ e.g. to provide your own sequence counter:</p>
 </div>
 <div class="sphinx-tabs docutils container">
 <div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-4-4-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-4-4-0" name="4-0" role="tab" tabindex="0">Simplicity Studio</button><button aria-controls="panel-4-4-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-4-4-1" name="4-1" role="tab" tabindex="-1">Command line</button></div><div aria-labelledby="tab-4-4-0" class="sphinx-tabs-panel" id="panel-4-4-0" name="4-0" role="tabpanel" tabindex="0"><p>Generate a Simplicity Studio project:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">$SLC</span><span class="w"> </span>generate<span class="w"> </span>--sdk<span class="w"> </span><span class="nv">$SISDK</span><span class="w"> </span>-tlcn<span class="w"> </span>gcc<span class="w"> </span>-np<span class="w"> </span>-p<span class="w"> </span>ble_beacon.slcp<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>-d<span class="w"> </span>/path/to/workspace/ble-beacon<span class="w"> </span>--with<span class="w"> </span>brd4187c
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">$SLC</span><span class="w"> </span>generate<span class="w"> </span>--sdk-package-path<span class="w"> </span><span class="nv">$SISDK</span>,<span class="nv">$HUBBLE_SDK</span><span class="w"> </span>-tlcn<span class="w"> </span>gcc<span class="w"> </span>-np<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>-p<span class="w"> </span>ble_beacon.slcp<span class="w"> </span>-d<span class="w"> </span>/path/to/workspace/ble-beacon<span class="w"> </span>--with<span class="w"> </span>brd4187c
 </pre></div>
 </div>
 <p>Then in Simplicity Studio go to <strong>PROJECTS</strong> → <strong>Open Project(s)</strong>,
 select the generated <code class="docutils literal notranslate"><span class="pre">ble-beacon</span></code> directory, and build and flash as
 usual.</p>
 </div><div aria-labelledby="tab-4-4-1" class="sphinx-tabs-panel" hidden="true" id="panel-4-4-1" name="4-1" role="tabpanel" tabindex="0"><p>Build the application:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">$SLC</span><span class="w"> </span>generate<span class="w"> </span>--sdk<span class="w"> </span><span class="nv">$SISDK</span><span class="w"> </span>-tlcn<span class="w"> </span>gcc<span class="w"> </span>-o<span class="w"> </span>makefile<span class="w"> </span>-cp<span class="w"> </span>-p<span class="w"> </span>ble_beacon.slcp<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>-d<span class="w"> </span>generated_sample_app<span class="w"> </span>--with<span class="w"> </span>brd4187c
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">$SLC</span><span class="w"> </span>generate<span class="w"> </span>--sdk-package-path<span class="w"> </span><span class="nv">$SISDK</span>,<span class="nv">$HUBBLE_SDK</span><span class="w"> </span>-tlcn<span class="w"> </span>gcc<span class="w"> </span>-o<span class="w"> </span>makefile<span class="w"> </span>-cp<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>-p<span class="w"> </span>ble_beacon.slcp<span class="w"> </span>-d<span class="w"> </span>generated_sample_app<span class="w"> </span>--with<span class="w"> </span>brd4187c
 <span class="nb">cd</span><span class="w"> </span>generated_sample_app
 make<span class="w"> </span>-f<span class="w"> </span>ble_beacon.Makefile
 </pre></div>
