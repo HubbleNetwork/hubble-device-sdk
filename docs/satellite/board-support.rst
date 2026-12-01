@@ -103,7 +103,9 @@ The Nordic Zephyr implementation is split into a SoC API and board wrappers:
 * nRF52 SoC implementation: ``port/zephyr/boards/nordic/nrf52/nrf52_soc.c``
 * nRF53 SoC implementation: ``port/zephyr/boards/nordic/nrf53/nrf53_soc.c``
 * nRF54 SoC implementation: ``port/zephyr/boards/nordic/nrf54/nrf54_soc.c``
-  or ``nrf54_soc_softdevice.c``
+* SoftDevice controller implementation, used by all three families when
+  ``CONFIG_BT_LL_SOFTDEVICE`` is enabled:
+  ``port/zephyr/boards/nordic/nrf_softdevice.c``
 * TX power helpers shared by all three families:
   ``port/zephyr/boards/nordic/nrf_soc_power.c``
 
