@@ -353,10 +353,21 @@ void *main_thread(void *arg0)
 {
 	(void)arg0;
 
+	/*
+	 * We don't need a real key since we don't have any requirement
+	 * for the payload contents.
+	 */
+	uint8_t hubble_key[CONFIG_HUBBLE_KEY_SIZE] = {0};
 	uint32_t uart_status = UART2_STATUS_SUCCESS;
 
 	/* Variable to store the current input character */
 	char input;
+
+	if (hubble_init(0U, hubble_key) != 0) {
+		while (1) {
+			/* TODO: add error handling */
+		}
+	}
 
 	/* Initialize the CLI driver */
 	CLI_init();
