@@ -19,3 +19,6 @@ CONFIG_HUBBLE_COUNTER_SOURCE_DEVICE_UPTIME=y
 
 # For logging with with level and timestamp prefix
 CONFIG_LOG_VERSION_2=y
+
+# RF test mode, needed to hold a carrier wave (wave command)
+CONFIG_ESP_PHY_ENABLE_CERT_TEST=y
