@@ -137,7 +137,10 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./docs-output
           destination_dir: ${{ needs.build.outputs.slug }}
-          keep_files: true
+          # With destination_dir set, keep_files: false only wipes that
+          # directory before copying, so stale pages from earlier builds of
+          # this branch are removed.
+          keep_files: false
           commit_message: "Deploy docs for ${{ needs.build.outputs.slug }}"
 
       # Check out gh-pages so we can update the versions file
