@@ -4,5 +4,5 @@
 set(SOURCES "main.c")
 
 idf_component_register(SRCS ${SOURCES}
-		       PRIV_REQUIRES bt console esp_timer nvs_flash hubblenetwork-sdk
+		       PRIV_REQUIRES bt console esp_phy esp_timer nvs_flash hubblenetwork-sdk
 		       INCLUDE_DIRS ".")

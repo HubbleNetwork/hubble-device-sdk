@@ -115,6 +115,9 @@ This sample adds the following commands to the ESP-IDF console:
   packets back-to-back.
 - Only one transmission can run at a time. Use `stop` to end the current
   transmission or carrier wave before starting a new one.
+- `wave` puts the radio in RF test mode and shuts Bluetooth down while the
+  carrier is on; `stop` brings Bluetooth back for packet transmission. The
+  `transmit*` commands are refused while a carrier wave is on.
 
 ### Example Session
 

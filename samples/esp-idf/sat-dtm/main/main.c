@@ -16,6 +16,7 @@
 /* ESP-IDF components */
 #include "esp_console.h"
 #include "esp_log.h"
+#include "esp_phy_cert_test.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "nvs_flash.h"
@@ -54,6 +55,8 @@ static uint32_t _interval_ms = 1000; /* Default to 1s interval */
 static uint8_t _channel = HUBBLE_DEFAULT_CHANNEL;
 static bool _is_transmitting = false;
 static bool _sweep = false;
+static bool _bt_up = false;
+static bool _tone_active = false;
 
 static void _tx_interval_timer_cb(void *arg)
 {
@@ -147,12 +150,91 @@ static void _transmit_task(void *arg)
 	vTaskDelete(NULL);
 }
 
+/*
+ * Bring Bluetooth up if it is down. Called with _shell_sem held, or from
+ * app_main() before the shell and tx task start.
+ */
+static int _bt_up_ensure(void)
+{
+	if (_bt_up) {
+		return 0;
+	}
+
+	if (nimble_port_init() != ESP_OK) {
+		printf("Failed to init Bluetooth\n");
+		return -EIO;
+	}
+
+	_bt_up = true;
+	return 0;
+}
+
+/* Tear down Bluetooth and enter RF test mode. Called with _shell_sem held. */
+static int _tone_mode_enter(void)
+{
+	if (_bt_up) {
+		if (nimble_port_deinit() != ESP_OK) {
+			printf("Failed to deinit Bluetooth\n");
+			return -EIO;
+		}
+		_bt_up = false;
+	}
+
+	esp_phy_rftest_config(1);
+	esp_phy_rftest_init();
+	return 0;
+}
+
+/*
+ * Leave RF test mode and bring Bluetooth back up for packets. Called with
+ * _shell_sem held.
+ */
+static int _tone_mode_exit(void)
+{
+	esp_phy_rftest_config(0);
+	return _bt_up_ensure();
+}
+
 static int _cmd_carrier_wave(int argc, char **argv)
 {
 	(void)argc;
 	(void)argv;
 
-	return hubble_sat_dtm_cw_start(_channel);
+	int ret;
+
+	xSemaphoreTake(_shell_sem, portMAX_DELAY);
+
+	if (_is_transmitting) {
+		printf("Packet transmission in progress, use stop to finish it "
+		       "first\n");
+		xSemaphoreGive(_shell_sem);
+		return -EBUSY;
+	}
+
+	if (_tone_active) {
+		/* Retune: stop the current carrier, stay in tone mode */
+		(void)hubble_sat_dtm_cw_stop();
+	} else {
+		ret = _tone_mode_enter();
+		if (ret != 0) {
+			(void)_tone_mode_exit();
+			xSemaphoreGive(_shell_sem);
+			return ret;
+		}
+	}
+
+	ret = hubble_sat_dtm_cw_start(_channel);
+	if (ret != 0) {
+		printf("Failed to start carrier wave\n");
+		_tone_active = false;
+		(void)_tone_mode_exit();
+		xSemaphoreGive(_shell_sem);
+		return ret;
+	}
+
+	_tone_active = true;
+	xSemaphoreGive(_shell_sem);
+	return 0;
 }
 
 static int _cmd_power(int argc, char **argv)
@@ -199,6 +281,8 @@ static int _cmd_stop(int argc, char **argv)
 	(void)argc;
 	(void)argv;
 
+	int ret = 0;
+
 	xSemaphoreTake(_shell_sem, portMAX_DELAY);
 
 	/* Check if it's a packet tx loop or just cw */
@@ -218,13 +302,23 @@ static int _cmd_stop(int argc, char **argv)
 
 		/* Block until tx task exits the tx loop */
 		ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-
-	} else {
-		(void)hubble_sat_dtm_cw_stop();
-		xSemaphoreGive(_shell_sem);
+		return 0;
 	}
 
-	return 0;
+	if (_tone_active) {
+		ret = hubble_sat_dtm_cw_stop();
+		_tone_active = false;
+
+		/* Bring BT back even if cw_stop failed; keep the first error */
+		if (ret == 0) {
+			ret = _tone_mode_exit();
+		} else {
+			(void)_tone_mode_exit();
+		}
+	}
+
+	xSemaphoreGive(_shell_sem);
+	return ret;
 }
 
 static int _cmd_payload(int argc, char **argv)
@@ -271,12 +365,30 @@ static int _cmd_transmit(int argc, char **argv)
 	(void)argc;
 	(void)argv;
 
-	return hubble_sat_dtm_packet_send(_packet_type, _channel);
+	int ret;
+
+	xSemaphoreTake(_shell_sem, portMAX_DELAY);
+
+	if (_tone_active) {
+		printf("Carrier wave in progress, use stop to finish it "
+		       "first\n");
+		xSemaphoreGive(_shell_sem);
+		return -EBUSY;
+	}
+
+	ret = _bt_up_ensure();
+	if (ret == 0) {
+		ret = hubble_sat_dtm_packet_send(_packet_type, _channel);
+	}
+
+	xSemaphoreGive(_shell_sem);
+	return ret;
 }
 
 static int _transmit_repeating(int argc, char **argv, bool sweep)
 {
 	int interval;
+	int ret;
 
 	if (argc != 2) {
 		printf("Usage: %s <interval_ms>\n", argv[0]);
@@ -305,6 +417,19 @@ static int _transmit_repeating(int argc, char **argv, bool sweep)
 		       "it first\n");
 		xSemaphoreGive(_shell_sem);
 		return -EBUSY;
+	}
+
+	if (_tone_active) {
+		printf("Carrier wave in progress, use stop to finish it "
+		       "first\n");
+		xSemaphoreGive(_shell_sem);
+		return -EBUSY;
+	}
+
+	ret = _bt_up_ensure();
+	if (ret != 0) {
+		xSemaphoreGive(_shell_sem);
+		return ret;
 	}
 
 	_interval_ms = (uint32_t)interval;
@@ -442,9 +567,8 @@ void app_main(void)
 	ESP_ERROR_CHECK(ret);
 
 	/* Init Bluetooth (NimBLE) */
-	ret = nimble_port_init();
-	if (ret != ESP_OK) {
-		ESP_LOGE(APP_TAG, "Failed to init NimBLE stack, error: %d", ret);
+	if (_bt_up_ensure() != 0) {
+		ESP_LOGE(APP_TAG, "Failed to init NimBLE stack");
 		return;
 	}
 
