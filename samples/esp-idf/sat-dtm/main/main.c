@@ -29,7 +29,7 @@
 
 static const char *APP_TAG = "main";
 
-#define TX_STACK_SIZE          2048
+#define TX_STACK_SIZE          4096
 #define HUBBLE_NUM_CHANNELS    (19)
 #define HUBBLE_DEFAULT_CHANNEL (0)
 
