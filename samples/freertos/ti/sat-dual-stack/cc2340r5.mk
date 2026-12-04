@@ -6,6 +6,9 @@ NAME = sat-dual-stack
 # Debug flag
 DEBUG ?= 0
 
+# Satellite payload size in bytes: 0, 4, 9 or 13
+HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE ?= 0
+
 # Build directory for all artifacts
 BUILD_DIR ?= build
 
@@ -97,6 +100,8 @@ CFLAGS += -I. \
 ifeq ($(DEBUG),1)
 	CFLAGS += -DCONFIG_DEBUG=1
 endif
+
+CFLAGS += -DHUBBLE_SAMPLE_SAT_PAYLOAD_SIZE=$(HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE)
 
 LFLAGS += -Wl,--diag_wrap=off \
 	-Wl,--display_error_number \
