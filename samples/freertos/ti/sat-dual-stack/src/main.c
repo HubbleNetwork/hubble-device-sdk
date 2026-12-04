@@ -52,6 +52,17 @@ struct hubble_sat_device_pos device_pos;
 struct hubble_sat_orbital_params orb_params[HUBBLE_MAX_SAT];
 uint8_t orb_params_count;
 
+/* hubble_sat_packet_get() accepts payloads of 0, 4, 9 or 13 bytes */
+#if (HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE != 0) &&                                   \
+	(HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE != 4) &&                               \
+	(HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE != 9) &&                               \
+	(HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE != 13)
+#error "Invalid satellite payload size"
+#endif
+
+/* Add one byte to avoid ifdefs when payload size is 0 */
+static uint8_t _sat_payload[HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE + 1];
+
 /* Timer */
 static ClockP_Struct _sat_timer_struct;
 static ClockP_Handle _sat_timer_handle;
@@ -205,7 +216,8 @@ void *main_thread_entry(void *arg0)
 			return NULL;
 		}
 
-		ret = hubble_sat_packet_get(&packet, NULL, 0);
+		ret = hubble_sat_packet_get(&packet, _sat_payload,
+					    HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE);
 		if (ret != 0) {
 			Log_printf(Log_Dual_Stack, Log_ERROR,
 				   "Failed to get satellite packet, err: %d",
