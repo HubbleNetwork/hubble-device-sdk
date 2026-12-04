@@ -91,7 +91,7 @@ void hubble_board_fem_setup(void)
 {
 #ifdef HAL_RADIO_GPIO_HAVE_PA_PIN
 	NRF_GPIO_PA->DIRSET = BIT(NRF_GPIO_PA_PIN);
-	NRF_GPIO_PA->OUTSET = BIT(NRF_GPIO_PA_PIN);
+	NRF_GPIO_PA->OUTCLR = BIT(NRF_GPIO_PA_PIN);
 #endif
 
 #ifdef HAL_RADIO_GPIO_HAVE_LNA_PIN
@@ -101,7 +101,7 @@ void hubble_board_fem_setup(void)
 
 #ifdef NRF_GPIO_PDN_PIN
 	NRF_GPIO_PDN->DIRSET = BIT(NRF_GPIO_PDN_PIN);
-	NRF_GPIO_PDN->OUTSET = BIT(NRF_GPIO_PDN_PIN);
+	NRF_GPIO_PDN->OUTCLR = BIT(NRF_GPIO_PDN_PIN);
 #endif
 
 /* Enable ANT1, disable ANT2 */
