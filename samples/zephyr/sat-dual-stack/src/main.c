@@ -29,6 +29,16 @@ uint64_t unix_time_ms;
 /* Hubble device key, decoded from CONFIG_HUBBLE_DEVICE_KEY. */
 static uint8_t _hubble_key[CONFIG_HUBBLE_KEY_SIZE];
 
+/* hubble_sat_packet_get() accepts payloads of 0, 4, 9 or 13 bytes. */
+BUILD_ASSERT((CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE == 0) ||
+		     (CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE == 4) ||
+		     (CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE == 9) ||
+		     (CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE == 13),
+	     "Invalid satellite payload size");
+
+/* Add one byte to avoid ifdefs when payload size is 0 */
+static uint8_t _sat_payload[CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE + 1];
+
 /* Given by app_ble.c once provisioning (time + orbital params) completes. */
 K_SEM_DEFINE(sync_sem, 0, 1);
 
@@ -172,7 +182,9 @@ int main(void)
 			return err;
 		}
 
-		err = hubble_sat_packet_get(&packet, NULL, 0);
+		err = hubble_sat_packet_get(
+			&packet, _sat_payload,
+			CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE);
 		if (err != 0) {
 			LOG_ERR("Failed to get sat packet (err %d)", err);
 			return err;
