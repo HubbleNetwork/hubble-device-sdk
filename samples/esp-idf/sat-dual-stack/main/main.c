@@ -13,6 +13,7 @@
 #include "freertos/semphr.h"
 
 /* ESP-IDF components */
+#include "esp_assert.h"
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_timer.h"
@@ -39,6 +40,16 @@ uint8_t orb_params_count;
 /* Hubble device key and time */
 static uint8_t _hubble_key[CONFIG_HUBBLE_KEY_SIZE];
 uint64_t unix_time_ms;
+
+/* hubble_sat_packet_get() accepts payloads of 0, 4, 9 or 13 bytes */
+ESP_STATIC_ASSERT((CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE == 0) ||
+			  (CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE == 4) ||
+			  (CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE == 9) ||
+			  (CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE == 13),
+		  "Invalid satellite payload size");
+
+/* Add one byte to avoid ifdefs when payload size is 0 */
+static uint8_t _sat_payload[CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE + 1];
 
 /* Sem for sync time / orb params and wait for sat tx */
 SemaphoreHandle_t sync_sem;
@@ -209,7 +220,9 @@ void app_main(void)
 			return;
 		}
 
-		ret = hubble_sat_packet_get(&packet, NULL, 0);
+		ret = hubble_sat_packet_get(
+			&packet, _sat_payload,
+			CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE);
 		if (ret != 0) {
 			ESP_LOGE(APP_TAG, "Failed to get sat packet, ret: %d",
 				 ret);

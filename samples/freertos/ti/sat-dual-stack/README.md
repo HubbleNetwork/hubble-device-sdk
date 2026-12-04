@@ -109,6 +109,7 @@ This sample exposes the following options as `make` variables:
 | Option | Default | Description |
 | --- | --- | --- |
 | `DEBUG` | `0` | Debug mode (`1`): transmit 120 seconds after provisioning, then every 120 seconds, instead of at each predicted pass. |
+| `HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE` | `0` | Satellite payload size in bytes: 0, 4, 9 or 13. The payload is all zeros. |
 
 ## Build-time Provisioning
 
