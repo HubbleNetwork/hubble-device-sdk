@@ -18,6 +18,9 @@ tests:
   app.beacon.debug:
     extra_overlay_confs:
       - debug.conf
+  app.beacon.cts:
+    extra_configs:
+      - CONFIG_HUBBLE_BEACON_SAMPLE_USE_CTS=y
   app.beacon.mbedtls:
     extra_configs:
       - CONFIG_HUBBLE_NETWORK_CRYPTO_MBEDTLS=y
