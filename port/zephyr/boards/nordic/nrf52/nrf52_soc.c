@@ -72,8 +72,7 @@ static void _ppi_enable(void)
 static void _timer_enable(uint32_t cc0, uint32_t cc1)
 {
 	nrf_timer_shorts_enable(_timer0.p_reg,
-				NRF_TIMER_SHORT_COMPARE1_CLEAR_MASK |
-					NRF_TIMER_SHORT_COMPARE0_CLEAR_MASK);
+				NRF_TIMER_SHORT_COMPARE1_CLEAR_MASK);
 
 	nrfx_timer_extended_compare(&_timer0, NRF_TIMER_CC_CHANNEL1,
 				    nrfx_timer_us_to_ticks(&_timer0, cc1),
