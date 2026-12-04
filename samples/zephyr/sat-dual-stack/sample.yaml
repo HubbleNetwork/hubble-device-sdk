@@ -21,6 +21,9 @@ tests:
   app.sat.dual_stack.debug:
     extra_configs:
       - CONFIG_HUBBLE_SAMPLE_DEBUG=y
+  app.sat.dual_stack.payload:
+    extra_configs:
+      - CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE=13
   app.sat.dual_stack.128key:
     extra_configs:
       - CONFIG_HUBBLE_NETWORK_KEY_128=y

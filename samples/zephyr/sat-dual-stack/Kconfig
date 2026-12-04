@@ -17,6 +17,14 @@ config HUBBLE_SAMPLE_DEBUG
 	This will set the sat timer for 2 minutes instead
 	of until a satellite pass is overhead.
 
+config HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE
+    int "Satellite payload size"
+    range 0 13
+    default 0
+    help
+	Number of bytes sent during a satellite transmission. Valid
+	sizes are 0, 4, 9 and 13. The payload is all zeros.
+
 config SAMPLE_PROVIDE_SAT_BOARD_SUPPORT
     bool "Provide satellite board support for test purpose"
     help
