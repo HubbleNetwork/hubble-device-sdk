@@ -101,6 +101,7 @@ This sample exposes the following options (via `idf.py menuconfig`, under
 | --- | --- | --- |
 | `CONFIG_HUBBLE_DEVICE_KEY` | `""` | Hubble device cryptographic key, base64-encoded. |
 | `CONFIG_HUBBLE_SAMPLE_DEBUG` | `n` | Debug mode: transmit 120 seconds after provisioning, then every 120 seconds, instead of at each predicted pass. |
+| `CONFIG_HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE` | `0` | Satellite payload size in bytes: 0, 4, 9 or 13. The payload is all zeros. |
 
 ## Build-time Provisioning
 
