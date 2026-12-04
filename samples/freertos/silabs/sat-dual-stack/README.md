@@ -107,6 +107,7 @@ This sample exposes the following options, in
 | --- | --- | --- |
 | `HUBBLE_DEVICE_KEY` | `""` | Hubble device cryptographic key, base64-encoded. |
 | `HUBBLE_SAMPLE_DEBUG` | `0` | Transmit to the satellite every 120 s instead of waiting for the next pass. |
+| `HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE` | `0` | Satellite payload size in bytes: 0, 4, 9 or 13. The payload is all zeros. |
 
 > [!TIP]
 > In Simplicity Studio, these options can be set in the configurator of the
