@@ -39,6 +39,17 @@ uint8_t orb_params_count;
 static uint8_t _hubble_key[CONFIG_HUBBLE_KEY_SIZE];
 uint64_t unix_time_ms;
 
+/* hubble_sat_packet_get() accepts payloads of 0, 4, 9 or 13 bytes */
+#if (HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE != 0) &&                                   \
+	(HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE != 4) &&                               \
+	(HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE != 9) &&                               \
+	(HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE != 13)
+#error "Invalid satellite payload size"
+#endif
+
+/* Add one byte to avoid ifdefs when payload size is 0 */
+static uint8_t _sat_payload[HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE + 1];
+
 /* Sem for sync time / orb params and wait for sat tx */
 SemaphoreHandle_t sync_sem;
 static SemaphoreHandle_t _sat_tx_sem;
@@ -173,7 +184,8 @@ static void _app_task(void *params)
 			goto end;
 		}
 
-		ret = hubble_sat_packet_get(&packet, NULL, 0);
+		ret = hubble_sat_packet_get(&packet, _sat_payload,
+					    HUBBLE_SAMPLE_SAT_PAYLOAD_SIZE);
 		if (ret != 0) {
 			app_log_error(APP_LOG_PREFIX
 				      "Failed to get sat packet, ret: %d\n",
