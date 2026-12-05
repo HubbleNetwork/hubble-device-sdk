@@ -63,11 +63,16 @@ int hubble_crypto_key_id_cmac(const void *key_id, const uint8_t *data,
 			      size_t len, uint8_t output[HUBBLE_AES_BLOCK_SIZE])
 {
 	psa_status_t status;
+	psa_key_id_t id;
 	size_t mac_length = 0;
 	psa_mac_operation_t operation = PSA_MAC_OPERATION_INIT;
 
-	status = psa_mac_sign_setup(&operation, *(psa_key_id_t *)key_id,
-				    PSA_ALG_CMAC);
+	/* The identifier comes in a caller buffer that is not necessarily
+	 * aligned for psa_key_id_t.
+	 */
+	memcpy(&id, key_id, sizeof(id));
+
+	status = psa_mac_sign_setup(&operation, id, PSA_ALG_CMAC);
 	if (status != PSA_SUCCESS) {
 		goto mac_setup_error;
 	}
