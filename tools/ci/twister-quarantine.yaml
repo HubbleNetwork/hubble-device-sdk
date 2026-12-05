@@ -12,6 +12,8 @@
     - ble.advertise.unit.counter.mbedtls
     - ble.nonce
     - ble.counter
+    - crypto.unit.mbedtls
+    - crypto.unit.key128.mbedtls
     - hubble.challenge.mbedtls
     - hubble.challenge.counter.mbedtls
     - satellite.api.counter.mbedtls

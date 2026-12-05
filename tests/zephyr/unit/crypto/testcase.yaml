@@ -1,0 +1,31 @@
+common:
+  platform_allow:
+    - native_sim
+    - native_sim/native/64
+    - qemu_cortex_m3
+  integration_platforms:
+    - native_sim/native/64
+  tags:
+    - crypto
+    - unit
+
+tests:
+  crypto.unit.mbedtls:
+    extra_configs:
+      - CONFIG_HUBBLE_NETWORK_CRYPTO_MBEDTLS=y
+      - CONFIG_HUBBLE_NETWORK_KEY_256=y
+
+  crypto.unit.psa:
+    extra_configs:
+      - CONFIG_HUBBLE_NETWORK_CRYPTO_PSA=y
+      - CONFIG_HUBBLE_NETWORK_KEY_256=y
+
+  crypto.unit.key128.mbedtls:
+    extra_configs:
+      - CONFIG_HUBBLE_NETWORK_CRYPTO_MBEDTLS=y
+      - CONFIG_HUBBLE_NETWORK_KEY_128=y
+
+  crypto.unit.key128.psa:
+    extra_configs:
+      - CONFIG_HUBBLE_NETWORK_CRYPTO_PSA=y
+      - CONFIG_HUBBLE_NETWORK_KEY_128=y
