@@ -34,6 +34,17 @@
 #endif
 
 /*
+ * Nonce reuse check. Rejects a sequence number that was already used with
+ * the current time counter, so that AES-CTR never encrypts twice with the
+ * same key and nonce. Enabled by default, as in the other ports. Remove it
+ * from your copy of this file only when the application guarantees unique
+ * nonces by other means.
+ */
+#ifndef CONFIG_HUBBLE_NETWORK_SECURITY_ENFORCE_NONCE_CHECK
+#define CONFIG_HUBBLE_NETWORK_SECURITY_ENFORCE_NONCE_CHECK 1
+#endif
+
+/*
  * Use the PSA Crypto API (Platform Security Architecture) for cryptographic
  * operations. When enabled, the SDK uses the PSA API (e.g., via Mbed TLS)
  * Enable this when the target platform provides a PSA-compliant suport.

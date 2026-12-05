@@ -39,6 +39,8 @@ Adding Hubble Network to FreeRTOS
         #define CONFIG_HUBBLE_BLE_NETWORK  0
         #define CONFIG_HUBBLE_SAT_NETWORK  1
         #define CONFIG_HUBBLE_NETWORK_KEY_256
+        /* Keep the nonce reuse check enabled */
+        #define CONFIG_HUBBLE_NETWORK_SECURITY_ENFORCE_NONCE_CHECK 1
 
    * Point the build system to your config file by setting
      ``HUBBLENETWORK_SDK_CONFIG`` before including the Makefile fragment:
@@ -50,6 +52,9 @@ Adding Hubble Network to FreeRTOS
    * If ``HUBBLENETWORK_SDK_CONFIG`` is not set, the SDK defaults to
      ``port/freertos/config.h``, which serves as a reference listing all
      available options with their default values.
+     Your configuration header replaces that file rather than extending
+     it, so define the defaults you rely on in it, in particular
+     ``CONFIG_HUBBLE_NETWORK_SECURITY_ENFORCE_NONCE_CHECK``.
 
    * All symbols defined in the config file will be available at build time
      for all objects compiled using ``HUBBLENETWORK_SDK_FLAGS``.

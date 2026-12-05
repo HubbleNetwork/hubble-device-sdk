@@ -21,6 +21,11 @@ Platform and Board Support
 ==========================
 
 - **Zephyr**: bumped to Zephyr 4.5.0.
+- **FreeRTOS**: the reference configuration ``port/freertos/config.h`` enables
+  ``CONFIG_HUBBLE_NETWORK_SECURITY_ENFORCE_NONCE_CHECK``, as the other ports
+  already do. Applications that use it get ``-EPERM`` from the packet APIs
+  instead of a repeated nonce when a time counter period runs out of
+  sequence numbers.
 
 Samples
 =======
