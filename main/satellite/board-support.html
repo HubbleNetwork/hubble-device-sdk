@@ -497,8 +497,12 @@ selection in the build system.</p>
 <li><p>SoC API: <code class="docutils literal notranslate"><span class="pre">port/zephyr/boards/nordic/sat_soc.h</span></code></p></li>
 <li><p>nRF52 SoC implementation: <code class="docutils literal notranslate"><span class="pre">port/zephyr/boards/nordic/nrf52/nrf52_soc.c</span></code></p></li>
 <li><p>nRF53 SoC implementation: <code class="docutils literal notranslate"><span class="pre">port/zephyr/boards/nordic/nrf53/nrf53_soc.c</span></code></p></li>
-<li><p>nRF54 SoC implementation: <code class="docutils literal notranslate"><span class="pre">port/zephyr/boards/nordic/nrf54/nrf54_soc.c</span></code>
-or <code class="docutils literal notranslate"><span class="pre">nrf54_soc_softdevice.c</span></code></p></li>
+<li><p>nRF54 SoC implementation: <code class="docutils literal notranslate"><span class="pre">port/zephyr/boards/nordic/nrf54/nrf54_soc.c</span></code></p></li>
+<li><p>SoftDevice controller implementation, used by all three families when
+<code class="docutils literal notranslate"><span class="pre">CONFIG_BT_LL_SOFTDEVICE</span></code> is enabled:
+<code class="docutils literal notranslate"><span class="pre">port/zephyr/boards/nordic/nrf_softdevice.c</span></code></p></li>
+<li><p>TX power helpers shared by all three families:
+<code class="docutils literal notranslate"><span class="pre">port/zephyr/boards/nordic/nrf_soc_power.c</span></code></p></li>
 </ul>
 <p>To add a new board that uses one of these supported Nordic SoCs:</p>
 <ol class="arabic simple">
@@ -509,11 +513,36 @@ for example under <code class="docutils literal notranslate"><span class="pre">p
 <li><p>Add any board-only RF handling around the SoC calls. For example, configure
 and enable a FEM before <code class="docutils literal notranslate"><span class="pre">hubble_sat_soc_packet_send()</span></code> and put it back to
 sleep afterwards.</p></li>
+<li><p>Handle TX power in the board wrapper, as described below.</p></li>
 <li><p>Update the SoC-family <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> to compile the board wrapper when
 the board’s Zephyr <code class="docutils literal notranslate"><span class="pre">CONFIG_BOARD_*</span></code> symbol is selected.</p></li>
 </ol>
 <p>The existing <code class="docutils literal notranslate"><span class="pre">nrf54l15dk.c</span></code>, <code class="docutils literal notranslate"><span class="pre">nrf21540dk.c</span></code>, and <code class="docutils literal notranslate"><span class="pre">thingy53.c</span></code> files show
 the intended pattern.</p>
+<section id="tx-power">
+<h4>TX Power<a class="headerlink" href="#tx-power" title="Link to this heading"></a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">hubble_sat_soc_enable()</span></code> saves the TX power the radio is using, including
+the radio high-voltage mode on the nRF5340 network core, and
+<code class="docutils literal notranslate"><span class="pre">hubble_sat_soc_disable()</span></code> restores it. The board wrapper keeps the
+satellite TX power in dBm and sets it with the helper in <code class="docutils literal notranslate"><span class="pre">nrf_soc_power.c</span></code>:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">hubble_sat_soc_power_set(int8_t</span> <span class="pre">power)</span></code></dt><dd><p>Set the satellite TX power in dBm. Call it in <code class="docutils literal notranslate"><span class="pre">hubble_sat_board_enable()</span></code>
+after <code class="docutils literal notranslate"><span class="pre">hubble_sat_soc_enable()</span></code> succeeds. It returns <code class="docutils literal notranslate"><span class="pre">-EINVAL</span></code> when the
+SoC does not support the level. On the nRF5340 network core it also selects
+the radio high-voltage mode for levels above 0 dBm.</p>
+</dd>
+</dl>
+<p>This helper is always built. A board that implements
+<code class="docutils literal notranslate"><span class="pre">hubble_sat_board_power_set()</span></code> stores the requested level so that the next
+<code class="docutils literal notranslate"><span class="pre">hubble_sat_board_enable()</span></code> applies it again.</p>
+<p>With the SoftDevice controller the radio can only be accessed inside an MPSL
+timeslot. <code class="docutils literal notranslate"><span class="pre">hubble_sat_soc_power_set()</span></code> then only stores the level, and
+<code class="docutils literal notranslate"><span class="pre">nrf_softdevice.c</span></code> writes it at the start of each timeslot.
+The TX power is not saved or restored in this configuration. On the nRF5340
+network core the radio high-voltage setting is saved at the start of each
+timeslot and restored before it ends. Board wrappers use the same calls in both
+configurations and must not write the radio TX power register directly.</p>
+</section>
 </section>
 <section id="silicon-labs-efr32-on-zephyr">
 <h3>Silicon Labs EFR32 on Zephyr<a class="headerlink" href="#silicon-labs-efr32-on-zephyr" title="Link to this heading"></a></h3>

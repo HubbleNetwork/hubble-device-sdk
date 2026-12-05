@@ -103,7 +103,11 @@ The Nordic Zephyr implementation is split into a SoC API and board wrappers:
 * nRF52 SoC implementation: ``port/zephyr/boards/nordic/nrf52/nrf52_soc.c``
 * nRF53 SoC implementation: ``port/zephyr/boards/nordic/nrf53/nrf53_soc.c``
 * nRF54 SoC implementation: ``port/zephyr/boards/nordic/nrf54/nrf54_soc.c``
-  or ``nrf54_soc_softdevice.c``
+* SoftDevice controller implementation, used by all three families when
+  ``CONFIG_BT_LL_SOFTDEVICE`` is enabled:
+  ``port/zephyr/boards/nordic/nrf_softdevice.c``
+* TX power helpers shared by all three families:
+  ``port/zephyr/boards/nordic/nrf_soc_power.c``
 
 To add a new board that uses one of these supported Nordic SoCs:
 
@@ -114,11 +118,38 @@ To add a new board that uses one of these supported Nordic SoCs:
 #. Add any board-only RF handling around the SoC calls. For example, configure
    and enable a FEM before ``hubble_sat_soc_packet_send()`` and put it back to
    sleep afterwards.
+#. Handle TX power in the board wrapper, as described below.
 #. Update the SoC-family ``CMakeLists.txt`` to compile the board wrapper when
    the board's Zephyr ``CONFIG_BOARD_*`` symbol is selected.
 
 The existing ``nrf54l15dk.c``, ``nrf21540dk.c``, and ``thingy53.c`` files show
 the intended pattern.
+
+TX Power
+--------
+
+``hubble_sat_soc_enable()`` saves the TX power the radio is using, including
+the radio high-voltage mode on the nRF5340 network core, and
+``hubble_sat_soc_disable()`` restores it. The board wrapper keeps the
+satellite TX power in dBm and sets it with the helper in ``nrf_soc_power.c``:
+
+``hubble_sat_soc_power_set(int8_t power)``
+   Set the satellite TX power in dBm. Call it in ``hubble_sat_board_enable()``
+   after ``hubble_sat_soc_enable()`` succeeds. It returns ``-EINVAL`` when the
+   SoC does not support the level. On the nRF5340 network core it also selects
+   the radio high-voltage mode for levels above 0 dBm.
+
+This helper is always built. A board that implements
+``hubble_sat_board_power_set()`` stores the requested level so that the next
+``hubble_sat_board_enable()`` applies it again.
+
+With the SoftDevice controller the radio can only be accessed inside an MPSL
+timeslot. ``hubble_sat_soc_power_set()`` then only stores the level, and
+``nrf_softdevice.c`` writes it at the start of each timeslot.
+The TX power is not saved or restored in this configuration. On the nRF5340
+network core the radio high-voltage setting is saved at the start of each
+timeslot and restored before it ends. Board wrappers use the same calls in both
+configurations and must not write the radio TX power register directly.
 
 Silicon Labs EFR32 on Zephyr
 ============================
