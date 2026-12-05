@@ -8,6 +8,10 @@
 
 #include <hubble/port/crypto.h>
 
+#if defined(CONFIG_HUBBLE_NETWORK_CRYPTO_PSA)
+#include <psa/crypto.h>
+#endif
+
 #include <zephyr/ztest.h>
 
 /*
@@ -119,5 +123,32 @@ ZTEST(crypto_provider, test_aes_ctr_empty_input)
 	zassert_ok(hubble_crypto_aes_ctr(key, nonce_counter, NULL, 0, out));
 	zassert_equal(out[0], 0xa5, "output written for an empty input");
 }
+
+#if defined(CONFIG_HUBBLE_NETWORK_CRYPTO_PSA)
+ZTEST(crypto_provider, test_key_id_cmac_unaligned_id)
+{
+	psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
+	psa_key_id_t id;
+	uint8_t id_buf[sizeof(psa_key_id_t) + 1U];
+	uint8_t mac[HUBBLE_AES_BLOCK_SIZE];
+	int err;
+
+	psa_set_key_usage_flags(&attributes, PSA_KEY_USAGE_SIGN_MESSAGE);
+	psa_set_key_type(&attributes, PSA_KEY_TYPE_AES);
+	psa_set_key_algorithm(&attributes, PSA_ALG_CMAC);
+	psa_set_key_bits(&attributes, HUBBLE_KEY_SIZE_BITS);
+	zassert_equal(psa_import_key(&attributes, key, sizeof(key), &id),
+		      PSA_SUCCESS);
+
+	/* Hand the identifier over at an odd address */
+	memcpy(&id_buf[1], &id, sizeof(id));
+	err = hubble_crypto_key_id_cmac(&id_buf[1], message, sizeof(message),
+					mac);
+	(void)psa_destroy_key(id);
+
+	zassert_ok(err);
+	zassert_mem_equal(mac, cmac_block, sizeof(mac));
+}
+#endif /* CONFIG_HUBBLE_NETWORK_CRYPTO_PSA */
 
 ZTEST_SUITE(crypto_provider, NULL, crypto_provider_setup, NULL, NULL, NULL);
