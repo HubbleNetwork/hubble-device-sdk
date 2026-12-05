@@ -71,7 +71,8 @@ int hubble_crypto_init(void);
  * @param key A pointer to the encryption key (size: CONFIG_HUBBLE_KEY_SIZE).
  * @param nonce_counter A pointer to the nonce and counter buffer (size:
  *                      HUBBLE_NONCE_BUFFER_SIZE).
- * @param data A pointer to the input data buffer to be encrypted.
+ * @param data A pointer to the input data buffer to be encrypted. May be
+ *             NULL when @p len is 0.
  * @param len The length of the input data in bytes.
  * @param output A pointer to the output buffer where the encrypted data will be
  *               stored. It must be at least the size of the input data in bytes.
@@ -88,7 +89,7 @@ int hubble_crypto_aes_ctr(const uint8_t key[CONFIG_HUBBLE_KEY_SIZE],
  * @param key The secret key used for CMAC calculation. The size of the
  *            key is defined by CONFIG_HUBBLE_KEY_SIZE.
  * @param data Pointer to the input data for which the CMAC is
- *             calculated.
+ *             calculated. May be NULL when @p len is 0.
  * @param len The length of the input data in bytes.
  * @param output Pointer to the buffer where the CMAC (message
  *               authentication code) will be stored. This buffer must
@@ -116,7 +117,7 @@ int hubble_crypto_cmac(const uint8_t key[CONFIG_HUBBLE_KEY_SIZE],
  *               provider (for PSA Crypto, a psa_key_id_t). It does not
  *               contain key material.
  * @param data Pointer to the input data for which the CMAC is
- *             calculated.
+ *             calculated. May be NULL when @p len is 0.
  * @param len The length of the input data in bytes.
  * @param output Pointer to the buffer where the CMAC (message
  *               authentication code) will be stored. This buffer must

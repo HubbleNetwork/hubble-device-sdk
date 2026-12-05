@@ -74,10 +74,14 @@ int hubble_crypto_cmac(const uint8_t key[CONFIG_HUBBLE_KEY_SIZE],
 		goto exit;
 	}
 
-	/* Update the CMAC with the input message */
-	ret = mbedtls_cipher_cmac_update(&ctx, data, len);
-	if (ret != 0) {
-		goto exit;
+	/* Mbed TLS rejects a NULL input even when it is empty, while the CMAC
+	 * of an empty message is well defined.
+	 */
+	if (len > 0U) {
+		ret = mbedtls_cipher_cmac_update(&ctx, data, len);
+		if (ret != 0) {
+			goto exit;
+		}
 	}
 
 	ret = mbedtls_cipher_cmac_finish(&ctx, output);
