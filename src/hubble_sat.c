@@ -19,42 +19,8 @@
 #include "hubble_priv.h"
 #include "utils/macros.h"
 
-/* The interval (in seconds) packets are re-transmitted */
-#define _SAT_RETRANSMISSION_INTERVAL_NORMAL_S 20U
-#define _SAT_RETRANSMISSION_INTERVAL_HIGH_S   10U
-
-/* The amount of times the same packet is transmitted */
-#define _SAT_RETRANSMISSION_RETRIES_NORMAL    8U
-#define _SAT_RETRANSMISSION_RETRIES_HIGH      16U
-
 /* The expected drift should not exceed 90 min */
-#define _SAT_MAX_TIME_DRIFT_MSEC              (90U * 60U * 1000U)
-
-static int _transmission_params_get(enum hubble_sat_transmission_mode mode,
-				    uint8_t *retries, uint8_t *interval_s)
-{
-	int ret = 0;
-
-	switch (mode) {
-	case HUBBLE_SAT_RELIABILITY_NONE:
-		*interval_s = 0U;
-		*retries = 1U;
-		break;
-	case HUBBLE_SAT_RELIABILITY_NORMAL:
-		*interval_s = _SAT_RETRANSMISSION_INTERVAL_NORMAL_S;
-		*retries = _SAT_RETRANSMISSION_RETRIES_NORMAL;
-		break;
-	case HUBBLE_SAT_RELIABILITY_HIGH:
-		*interval_s = _SAT_RETRANSMISSION_INTERVAL_HIGH_S;
-		*retries = _SAT_RETRANSMISSION_RETRIES_HIGH;
-		break;
-	default:
-		ret = -EINVAL;
-		break;
-	}
-
-	return ret;
-}
+#define _SAT_MAX_TIME_DRIFT_MSEC (90U * 60U * 1000U)
 
 uint32_t hubble_internal_time_drift_get(void)
 {
@@ -74,10 +40,6 @@ static uint8_t _additional_retries_count(uint8_t interval_s)
 	uint8_t ret;
 	uint32_t drift_ms;
 
-	if (interval_s == 0U) {
-		return 0;
-	}
-
 	drift_ms = hubble_internal_time_drift_get();
 
 	HUBBLE_LOG_DEBUG("Time drift since last sync: %u ms", drift_ms);
@@ -91,13 +53,12 @@ static uint8_t _additional_retries_count(uint8_t interval_s)
 
 uint32_t hubble_internal_sat_transmission_period_get(void)
 {
-	uint8_t additional_retries =
-		_additional_retries_count(_SAT_RETRANSMISSION_INTERVAL_NORMAL_S);
+	const struct hubble_sat_transmission_mode *mode =
+		HUBBLE_SAT_RELIABILITY_NORMAL;
+	uint8_t additional_retries = _additional_retries_count(mode->interval_s);
 
 	/* x1000U to return the interval in ms */
-	return ((_SAT_RETRANSMISSION_RETRIES_NORMAL + additional_retries) *
-		_SAT_RETRANSMISSION_INTERVAL_NORMAL_S) *
-	       1000U;
+	return ((mode->retries + additional_retries) * mode->interval_s) * 1000U;
 }
 
 int hubble_internal_sat_init(void)
@@ -129,23 +90,24 @@ int hubble_internal_sat_deinit(void)
 }
 
 int hubble_sat_packet_send(const struct hubble_sat_packet *packet,
-			   enum hubble_sat_transmission_mode mode)
+			   const struct hubble_sat_transmission_mode *mode)
 {
 	int ret;
-	uint8_t interval_s, retries;
+	uint8_t retries, interval_s;
 
 	if (packet == NULL) {
 		return -EINVAL;
 	}
 
-	ret = _transmission_params_get(mode, &retries, &interval_s);
-	if (ret < 0) {
-		HUBBLE_LOG_WARNING("Invalid mode given");
-		return ret;
+	if (mode == NULL) {
+		retries = 1U;
+		interval_s = 1U;
+	} else {
+		interval_s = HUBBLE_MAX(1U, mode->interval_s);
+		retries = HUBBLE_MIN(
+			UINT8_MAX,
+			mode->retries + _additional_retries_count(interval_s));
 	}
-
-	retries = HUBBLE_MIN(UINT8_MAX,
-			     retries + _additional_retries_count(interval_s));
 
 	HUBBLE_LOG_DEBUG("Number of retries: %u - interval: %u seconds",
 			 retries, interval_s);
@@ -163,24 +125,21 @@ int hubble_sat_packet_send(const struct hubble_sat_packet *packet,
 }
 
 int hubble_sat_packet_pass_send(const struct hubble_sat_packet *packet,
-				enum hubble_sat_transmission_mode mode,
+				const struct hubble_sat_transmission_mode *mode,
 				const struct hubble_sat_pass_info *pass)
 {
 	int ret;
-	uint8_t interval_s, retries;
+	uint8_t retries, interval_s;
 
-	if (packet == NULL || pass == NULL ||
-	    mode == HUBBLE_SAT_RELIABILITY_NONE) {
+	if (packet == NULL || pass == NULL) {
 		return -EINVAL;
 	}
 
-	ret = _transmission_params_get(mode, &retries, &interval_s);
-	if (ret < 0) {
-		HUBBLE_LOG_WARNING("Invalid mode given");
-		return ret;
-	}
-
-	if (interval_s > 0U) {
+	if (mode == NULL) {
+		retries = 1U;
+		interval_s = 1U;
+	} else {
+		interval_s = HUBBLE_MAX(1U, mode->interval_s);
 		retries = (uint8_t)HUBBLE_MIN(
 			UINT8_MAX,
 			HUBBLE_MAX(1U, pass->duration / (HUBBLE_MSEC_PER_SEC *

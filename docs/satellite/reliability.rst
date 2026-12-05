@@ -22,7 +22,7 @@ Reliability Modes
      - Intended use
    * - ``HUBBLE_SAT_RELIABILITY_NONE``
      - 1
-     - 0 seconds
+     - n/a
      - Testing or externally managed retries
    * - ``HUBBLE_SAT_RELIABILITY_NORMAL``
      - 8
@@ -33,9 +33,28 @@ Reliability Modes
      - 10 seconds
      - Higher reliability with higher energy cost
 
-For modes with retries, the SDK may add extra transmissions to compensate for
-estimated clock drift since the last time synchronization. See
-:ref:`hubble_satellite_clock_drift` for the drift model and how to configure it.
+For every mode except ``HUBBLE_SAT_RELIABILITY_NONE``,
+:c:func:`hubble_sat_packet_send` adds one transmission for each full interval
+of estimated clock drift since the last time synchronization. See
+:ref:`hubble_satellite_clock_drift`.
+
+Custom Modes
+************
+
+When none of the presets fits, define a
+:c:struct:`hubble_sat_transmission_mode` and pass its address:
+
+.. code-block:: c
+
+   static const struct hubble_sat_transmission_mode tx_mode = {
+           .interval_s = 15U, /* seconds between transmissions */
+           .retries = 10U,    /* transmissions, the first one included */
+   };
+
+   err = hubble_sat_packet_send(&packet, &tx_mode);
+
+An ``interval_s`` of 0 is treated as 1. The total number of transmissions is
+capped at 255.
 
 Choosing a Mode
 ***************
@@ -96,10 +115,9 @@ retransmitted as many times as will fit while the satellite is overhead.
   :c:func:`hubble_sat_packet_pass_send` is a drop-in alternative to
   :c:func:`hubble_sat_packet_send` that adapts retries to that specific pass's
   duration instead of using the mode's fixed baseline.
-* **``HUBBLE_SAT_RELIABILITY_NONE`` is invalid.** This function requires a
-  mode that retries (``HUBBLE_SAT_RELIABILITY_NORMAL`` or
-  ``HUBBLE_SAT_RELIABILITY_HIGH``); passing ``HUBBLE_SAT_RELIABILITY_NONE``, a
-  NULL ``packet``, or a NULL ``pass`` returns ``-EINVAL``.
+* The number of transmissions is ``pass.duration`` divided by ``interval_s``,
+  between 1 and 255. ``retries`` is ignored and no drift compensation is
+  added. ``HUBBLE_SAT_RELIABILITY_NONE`` transmits once.
 
 See :ref:`hubble_pass_prediction_best_practices` for how to obtain a
 :c:struct:`hubble_sat_pass_info`.

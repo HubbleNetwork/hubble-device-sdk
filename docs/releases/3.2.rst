@@ -22,6 +22,55 @@ Platform and Board Support
 
 - **Zephyr**: bumped to Zephyr 4.5.0.
 
+Breaking Changes
+****************
+
+This release contains an incompatible change to the Satellite Network API.
+
+Satellite transmission mode is a structure
+==========================================
+
+``enum hubble_sat_transmission_mode`` is replaced by
+:c:struct:`hubble_sat_transmission_mode`, with ``interval_s`` (seconds between
+transmissions) and ``retries`` (number of transmissions). Applications can
+define their own modes. An ``interval_s`` of 0 is treated as 1.
+
+.. list-table::
+   :header-rows: 1
+
+   * - 3.1 API
+     - 3.2 API
+   * - ``hubble_sat_packet_send(packet, enum hubble_sat_transmission_mode mode)``
+     - ``hubble_sat_packet_send(packet, const struct hubble_sat_transmission_mode *mode)``
+   * - ``hubble_sat_packet_pass_send(packet, enum hubble_sat_transmission_mode mode, pass)``
+     - ``hubble_sat_packet_pass_send(packet, const struct hubble_sat_transmission_mode *mode, pass)``
+   * - ``HUBBLE_SAT_RELIABILITY_NONE``: enum value
+     - Macro that expands to ``NULL``
+   * - ``HUBBLE_SAT_RELIABILITY_NORMAL``, ``HUBBLE_SAT_RELIABILITY_HIGH``: enum
+       values
+     - Macros that expand to a pointer to a
+       :c:struct:`hubble_sat_transmission_mode` compound literal
+
+The presets keep their values. Calls that pass a preset directly compile
+unchanged. These break:
+
+- Variables, fields and parameters of type
+  ``enum hubble_sat_transmission_mode``, and ``switch`` statements on the mode.
+- Comparisons with ``HUBBLE_SAT_RELIABILITY_NORMAL`` or
+  ``HUBBLE_SAT_RELIABILITY_HIGH`` compile but are always false, since each use
+  of the macro creates a new object.
+- C++ cannot use ``HUBBLE_SAT_RELIABILITY_NORMAL`` or
+  ``HUBBLE_SAT_RELIABILITY_HIGH`` (compound literals); define a mode object
+  instead.
+
+Behavior changes
+================
+
+- :c:func:`hubble_sat_packet_pass_send` transmits once with
+  ``HUBBLE_SAT_RELIABILITY_NONE`` instead of returning ``-EINVAL``.
+- A ``NULL`` mode is ``HUBBLE_SAT_RELIABILITY_NONE`` and no longer returns
+  ``-EINVAL``.
+
 API Additions
 *************
 
@@ -51,3 +100,30 @@ API Changes
 
 - :c:func:`hubble_key_set` accepts ``NULL`` to clear the key instead of
   returning ``-EINVAL``. APIs that need the key fail until a key is set again.
+
+- :c:func:`hubble_sat_packet_send` and :c:func:`hubble_sat_packet_pass_send`
+  take a pointer to :c:struct:`hubble_sat_transmission_mode`. See
+  `Breaking Changes`_.
+
+Migration Guide
+***************
+
+1. Replace ``enum hubble_sat_transmission_mode`` with
+   ``const struct hubble_sat_transmission_mode *``:
+
+   .. code-block:: c
+
+      /* 3.1 */
+      enum hubble_sat_transmission_mode mode = HUBBLE_SAT_RELIABILITY_HIGH;
+
+      /* 3.2 */
+      const struct hubble_sat_transmission_mode *mode =
+              HUBBLE_SAT_RELIABILITY_HIGH;
+
+   A preset used inside a function lives until the end of the enclosing block.
+
+2. Replace comparisons and switches on the mode with checks on
+   ``mode->interval_s`` and ``mode->retries``.
+
+3. Code that expected ``-EINVAL`` for ``HUBBLE_SAT_RELIABILITY_NONE`` or a
+   ``NULL`` mode now gets one transmission.
