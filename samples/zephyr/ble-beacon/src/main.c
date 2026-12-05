@@ -11,6 +11,7 @@
 #include <zephyr/bluetooth/services/cts.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/uuid.h>
+#include <zephyr/version.h>
 #endif /* CONFIG_HUBBLE_BEACON_SAMPLE_USE_CTS */
 #include <zephyr/logging/log.h>
 
@@ -149,9 +150,25 @@ BT_CONN_CB_DEFINE(conn_callbacks) = {
 	.disconnected = disconnected,
 };
 
+#if KERNEL_VERSION_NUMBER >= ZEPHYR_VERSION(4, 4, 0)
+/* Since Zephyr 4.4, bt_cts_init() requires this callback (Local Time
+ * Information characteristic). Leave the time zone and DST offset at the
+ * unknown defaults that the CTS read handler sets.
+ */
+static int bt_cts_fill_current_cts_local_time(struct bt_cts_local_time *local_time)
+{
+	ARG_UNUSED(local_time);
+
+	return 0;
+}
+#endif /* KERNEL_VERSION_NUMBER >= ZEPHYR_VERSION(4, 4, 0) */
+
 const struct bt_cts_cb cts_cb = {
 	.cts_time_write = bt_cts_cts_time_write,
 	.fill_current_cts_time = bt_cts_fill_current_cts_time,
+#if KERNEL_VERSION_NUMBER >= ZEPHYR_VERSION(4, 4, 0)
+	.fill_current_cts_local_time = bt_cts_fill_current_cts_local_time,
+#endif /* KERNEL_VERSION_NUMBER >= ZEPHYR_VERSION(4, 4, 0) */
 };
 
 static int hubble_ble_time_sync(void)
@@ -161,7 +178,11 @@ static int hubble_ble_time_sync(void)
 	/* Lets ensure that unix_time is not set */
 	unix_time = 0U;
 
-	bt_cts_init(&cts_cb);
+	ret = bt_cts_init(&cts_cb);
+	if (ret != 0) {
+		LOG_ERR("CTS init failed (err %d)", ret);
+		return ret;
+	}
 
 	ret = ble_adv_time_sync();
 	if (ret != 0) {
