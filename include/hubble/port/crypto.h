@@ -61,7 +61,7 @@ void hubble_crypto_zeroize(void *buf, size_t len);
  * This function must be called before any other cryptographic function
  * otherwise the behavior is undefined.
  *
- * @return 0 on success, non-zero on error.
+ * @return 0 on success, a negative errno value on failure.
  */
 int hubble_crypto_init(void);
 
@@ -76,7 +76,7 @@ int hubble_crypto_init(void);
  * @param output A pointer to the output buffer where the encrypted data will be
  *               stored. It must be at least the size of the input data in bytes.
  *
- * @return Returns 0 on success, or a non-zero error code on failure.
+ * @return 0 on success, a negative errno value on failure.
  */
 int hubble_crypto_aes_ctr(const uint8_t key[CONFIG_HUBBLE_KEY_SIZE],
 			  uint8_t nonce_counter[HUBBLE_NONCE_BUFFER_SIZE],
@@ -95,7 +95,7 @@ int hubble_crypto_aes_ctr(const uint8_t key[CONFIG_HUBBLE_KEY_SIZE],
  *               be large enough to hold the CMAC value
  *               (typically the size of the AES block, 16 bytes).
  *
- * @return 0 on success, non-zero on error.
+ * @return 0 on success, a negative errno value on failure.
  */
 int hubble_crypto_cmac(const uint8_t key[CONFIG_HUBBLE_KEY_SIZE],
 		       const uint8_t *data, size_t len,
@@ -122,7 +122,7 @@ int hubble_crypto_cmac(const uint8_t key[CONFIG_HUBBLE_KEY_SIZE],
  *               authentication code) will be stored. This buffer must
  *               be large enough to hold the CMAC value
  *               (typically the size of the AES block, 16 bytes).
- * @return 0 on success, non-zero on error.
+ * @return 0 on success, a negative errno value on failure.
  */
 int hubble_crypto_key_id_cmac(const void *key_id, const uint8_t *data,
 			      size_t len, uint8_t output[HUBBLE_AES_BLOCK_SIZE]);

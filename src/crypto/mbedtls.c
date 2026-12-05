@@ -1,3 +1,4 @@
+#include <errno.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -18,6 +19,32 @@
 #error "Invalid Hubble Key size"
 #endif
 
+static int _mbedtls_err_to_errno(int err)
+{
+	int ret = -EIO;
+
+	switch (err) {
+	case 0:
+		ret = 0;
+		break;
+	case MBEDTLS_ERR_AES_INVALID_KEY_LENGTH:
+	case MBEDTLS_ERR_AES_BAD_INPUT_DATA:
+	case MBEDTLS_ERR_CIPHER_BAD_INPUT_DATA:
+		ret = -EINVAL;
+		break;
+	case MBEDTLS_ERR_CIPHER_ALLOC_FAILED:
+		ret = -ENOMEM;
+		break;
+	case MBEDTLS_ERR_CIPHER_FEATURE_UNAVAILABLE:
+		ret = -ENOTSUP;
+		break;
+	default:
+		break;
+	}
+
+	return ret;
+}
+
 int hubble_crypto_cmac(const uint8_t key[CONFIG_HUBBLE_KEY_SIZE],
 		       const uint8_t *data, size_t len,
 		       uint8_t output[HUBBLE_AES_BLOCK_SIZE])
@@ -32,7 +59,7 @@ int hubble_crypto_cmac(const uint8_t key[CONFIG_HUBBLE_KEY_SIZE],
 	/* Get cipher info for AES-256 ECB (Electronic Codebook) mode */
 	cipher_info = mbedtls_cipher_info_from_type(CIPHER_TYPE);
 	if (cipher_info == NULL) {
-		ret = MBEDTLS_ERR_CIPHER_BAD_INPUT_DATA;
+		ret = MBEDTLS_ERR_CIPHER_FEATURE_UNAVAILABLE;
 		goto exit;
 	}
 
@@ -60,7 +87,7 @@ int hubble_crypto_cmac(const uint8_t key[CONFIG_HUBBLE_KEY_SIZE],
 
 exit:
 	mbedtls_cipher_free(&ctx);
-	return ret;
+	return _mbedtls_err_to_errno(ret);
 }
 
 int hubble_crypto_aes_ctr(const uint8_t key[CONFIG_HUBBLE_KEY_SIZE],
@@ -97,7 +124,7 @@ crypt_ctr_error:
 key_error:
 	mbedtls_aes_free(&aes_ctx);
 
-	return ret;
+	return _mbedtls_err_to_errno(ret);
 }
 
 void hubble_crypto_zeroize(void *buf, size_t len)

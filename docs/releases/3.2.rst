@@ -57,3 +57,8 @@ API Changes
 
 - :c:func:`hubble_key_set` accepts ``NULL`` to clear the key instead of
   returning ``-EINVAL``. APIs that need the key fail until a key is set again.
+
+- The Mbed TLS crypto provider returns negative errno values instead of raw
+  Mbed TLS error codes, as the PSA provider already did. The port contract in
+  ``<hubble/port/crypto.h>`` documents negative errno values for every crypto
+  function, and custom providers should follow it.
