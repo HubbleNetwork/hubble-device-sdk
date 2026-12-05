@@ -134,6 +134,10 @@ ZTEST(challenge_test, test_wrong_response)
 {
 	struct test_vector v = test_vectors[0];
 
+	v.response[0] ^= 0x01;
+	zassert_equal(check(v.challenge, v.response), -EACCES);
+	v.response[0] ^= 0x01;
+
 	v.response[HUBBLE_CHALLENGE_RESPONSE_SIZE - 1] ^= 0x01;
 	zassert_equal(check(v.challenge, v.response), -EACCES);
 	v.response[HUBBLE_CHALLENGE_RESPONSE_SIZE - 1] ^= 0x01;

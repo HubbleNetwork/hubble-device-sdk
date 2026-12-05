@@ -5,6 +5,7 @@
  */
 
 #include <errno.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -18,6 +19,20 @@
 #define _CHALLENGE_VERSION_OFFSET 0U
 #define _CHALLENGE_EID_OFFSET     1U
 #define _CHALLENGE_NONCE_OFFSET   (_CHALLENGE_EID_OFFSET + sizeof(uint32_t))
+
+/* Compare without an early exit, so that the time taken does not reveal
+ * the position of the first differing byte.
+ */
+static bool _equal_constant_time(const uint8_t *a, const uint8_t *b, size_t len)
+{
+	volatile uint8_t diff = 0U;
+
+	for (size_t i = 0U; i < len; i++) {
+		diff |= a[i] ^ b[i];
+	}
+
+	return diff == 0U;
+}
 
 int hubble_challenge_get(const uint8_t *nonce, size_t nonce_len,
 			 uint8_t *challenge, size_t *len)
@@ -95,7 +110,7 @@ int hubble_challenge_response_check(const uint8_t *challenge,
 		goto exit;
 	}
 
-	if (memcmp(expected, response, sizeof(expected)) != 0) {
+	if (!_equal_constant_time(expected, response, sizeof(expected))) {
 		err = -EACCES;
 	}
 
