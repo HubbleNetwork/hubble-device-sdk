@@ -171,11 +171,17 @@ static int _kbkdf_counter(const uint8_t *key, const char *label, size_t label_le
 	uint32_t counter = 1U;
 	uint32_t total = 0U;
 	uint8_t separation_byte = 0x00;
+	size_t message_length;
+
+	/* Check each length first so that the sum below cannot wrap */
+	if ((label_len >= sizeof(message)) || (context_len >= sizeof(message))) {
+		ret = -EINVAL;
+		goto exit;
+	}
 
 	/* Message format: Counter + Label + Context + Length (in bits) */
-	uint32_t message_length = sizeof(counter) + label_len +
-				  sizeof(separation_byte) + context_len +
-				  sizeof(uint32_t);
+	message_length = sizeof(counter) + label_len + sizeof(separation_byte) +
+			 context_len + sizeof(uint32_t);
 
 	/* Check for message length overflow */
 	if (message_length >= sizeof(message)) {
