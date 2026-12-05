@@ -246,6 +246,10 @@ exit:
 	/* Clear sensitive information */
 	hubble_crypto_zeroize(prf_output, sizeof(prf_output));
 	hubble_crypto_zeroize(message, sizeof(message));
+	if (ret != 0) {
+		/* Do not leave a partially derived value behind */
+		hubble_crypto_zeroize(output, olen);
+	}
 
 	return ret;
 }
@@ -357,8 +361,8 @@ static int _derived_value_get(enum hubble_value_label label,
 		break;
 	}
 
-	hubble_crypto_zeroize(derived_key, sizeof(derived_key));
 exit:
+	hubble_crypto_zeroize(derived_key, sizeof(derived_key));
 	return ret;
 }
 
@@ -399,35 +403,32 @@ int hubble_internal_data_encrypt(uint32_t counter, uint16_t seq_no,
 
 	err = _derived_value_get(HUBBLE_NONCE_VALUE, counter, seq_no,
 				 nonce_counter, _NONCE_SIZE);
-	if (err) {
-		goto err;
+	if (err != 0) {
+		goto exit;
 	}
 
 	err = _derived_value_get(HUBBLE_ENCRYPTION_VALUE, counter, seq_no,
 				 encryption_key, sizeof(encryption_key));
-	if (err) {
-		goto encryption_key_err;
+	if (err != 0) {
+		goto exit;
 	}
 
 	err = hubble_crypto_aes_ctr(encryption_key, nonce_counter, input,
 				    input_len, out);
 	if (err != 0) {
-		goto crypt_ctr_err;
+		goto exit;
 	}
 
 	err = hubble_crypto_cmac(encryption_key, out, input_len, auth_tag);
 	if (err != 0) {
-		goto cmac_err;
+		goto exit;
 	}
 
 	memcpy(tag, auth_tag, tag_len);
 
-cmac_err:
+exit:
 	hubble_crypto_zeroize(auth_tag, sizeof(auth_tag));
-crypt_ctr_err:
 	hubble_crypto_zeroize(encryption_key, sizeof(encryption_key));
-encryption_key_err:
 	hubble_crypto_zeroize(nonce_counter, sizeof(nonce_counter));
-err:
 	return err;
 }
