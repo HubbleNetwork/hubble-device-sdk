@@ -15,3 +15,9 @@ shared by every Hubble Device SDK network.
 .. doxygengroup:: hubble_crypto
    :project: Hubble Device SDK
    :members:
+
+.. _hubble_sys_port:
+
+.. doxygengroup:: hubble_sys_port
+   :project: Hubble Device SDK
+   :members:
