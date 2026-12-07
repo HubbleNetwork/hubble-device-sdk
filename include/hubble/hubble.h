@@ -51,6 +51,12 @@ extern "C" {
  *   - The counter increments based on uptime from this initial value
  *   - Useful for resuming from a known state after reboot
  *
+ * @note In device uptime mode, applications should store the value returned
+ *       by hubble_counter_get() in non-volatile storage and pass it back here
+ *       on the next boot. Starting from 0 on every boot repeats the counter
+ *       values, and with them the encryption nonces, of earlier boots. See the
+ *       "Persisting Counters Across Reboots" best-practices guide.
+ *
  * @code
  * // Unix time mode example
  * uint64_t unix_time_ms = 1705881600000; // Current Unix Epoch time
