@@ -22,6 +22,12 @@ Platform and Board Support
 
 - **Zephyr**: bumped to Zephyr 4.5.0.
 
+Samples
+=======
+
+- **sat-dual-stack**: the satellite payload size is now configurable: 0, 4, 9,
+  or 13 bytes, all zeros. The default stays 0.
+
 API Additions
 *************
 
