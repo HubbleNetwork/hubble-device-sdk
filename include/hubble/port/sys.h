@@ -53,15 +53,15 @@ enum hubble_log_level {
 uint64_t hubble_uptime_get(void);
 
 /**
- * @brief Retrieves the current sequence counter value for BLE advertising.
+ * @brief Retrieves the next sequence counter value.
  *
- * This function returns the current sequence number used in the Hubble BLE
- * Network protocol. The sequence counter is a 10-bit value (0-1023) that
- * increments with each BLE advertisement and is used for:
+ * This function returns the sequence number used by the next BLE advertisement
+ * or satellite packet. The sequence counter is a 10-bit value (0-1023) that
+ * increments with each BLE advertisement and satellite packet and is used for:
  * - Key rotation and derivation
  * - Nonce generation for encryption
  * - BLE address generation
- * - Ensuring uniqueness of advertisements
+ * - Ensuring uniqueness of advertisements and packets
  *
  * The sequence counter automatically wraps around to 0 when it reaches the
  * maximum value (1023).
@@ -70,7 +70,14 @@ uint64_t hubble_uptime_get(void);
  *       custom sequence counter logic by defining the symbol
  *       `CONFIG_HUBBLE_NETWORK_SEQUENCE_NONCE_CUSTOM`
  *
- * @return The current sequence counter value (0-1023).
+ * @note The default implementation keeps the counter in RAM and restarts at 0
+ *       after a reset, so after a reboot the device can repeat sequence values
+ *       it already used with the same time counter, and with them the
+ *       encryption nonces. Applications should provide an implementation
+ *       that persists the counter in non-volatile storage. See the
+ *       "Persisting Counters Across Reboots" best-practices guide.
+ *
+ * @return The next sequence counter value (0-1023).
  */
 uint16_t hubble_sequence_counter_get(void);
 
