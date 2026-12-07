@@ -42,6 +42,14 @@ enum hubble_log_level {
 #endif
 
 /**
+ * @brief Hubble Network System Port APIs
+ * @defgroup hubble_sys_port Hubble Network System Port APIs
+ *
+ * Platform services the SDK needs from the port or from the application.
+ * @{
+ */
+
+/**
  * @brief Retrieve the target system uptime.
  *
  * This function returns the current uptime of the
@@ -151,6 +159,10 @@ void hubble_unlock(void);
  */
 int hubble_rand_get(uint8_t *buffer, size_t len);
 #endif /* CONFIG_HUBBLE_SAT_NETWORK */
+
+/**
+ * @}
+ */
 
 #ifdef __cplusplus
 }
