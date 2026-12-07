@@ -100,6 +100,9 @@ K_TIMER_DEFINE(message_timer, timer_cb, NULL);
  */
 #define HUBBLE_BLE_UUID_SYNC 0xFCA7
 
+/* Track when unix_time was last set */
+static int64_t _sync_uptime_ms;
+
 static int ble_adv_time_sync(void)
 {
 	int err;
@@ -129,12 +132,15 @@ K_SEM_DEFINE(time_sem, 0, 1);
 
 static int bt_cts_cts_time_write(struct bt_cts_time_format *cts_time)
 {
+	_sync_uptime_ms = k_uptime_get();
 	return bt_cts_time_to_unix_ms(cts_time, &unix_time);
 }
 
 int bt_cts_fill_current_cts_time(struct bt_cts_time_format *cts_time)
 {
-	return bt_cts_time_from_unix_ms(cts_time, unix_time + k_uptime_get());
+	return bt_cts_time_from_unix_ms(
+		cts_time,
+		(int64_t)unix_time + (k_uptime_get() - _sync_uptime_ms));
 }
 
 static void disconnected(struct bt_conn *conn, uint8_t reason)
