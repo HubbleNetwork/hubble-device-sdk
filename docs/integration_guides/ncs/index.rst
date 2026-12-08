@@ -501,14 +501,13 @@ After a successful :c:func:`hubble_init` call, the SDK logs:
    <inf> hubblenetwork: Hubble Device SDK initialized
 
 At debug level, once pass prediction runs and a transmission is scheduled, you
-will see the retry count computed from your TDR setting and the time elapsed
-since the last sync:
+will see the transmission time computed from your TDR setting and the time
+elapsed since the last sync:
 
 .. code-block:: none
 
    <dbg> hubblenetwork: Time drift since last sync: 20000 ms
-   <dbg> hubblenetwork: Number of additional retries due TDR: 1
-   <dbg> hubblenetwork: Number of retries: 9 - interval: 20 seconds
+   <dbg> hubblenetwork: Transmitting for 180000 ms - interval: 20000 ms - at most 255 times
 
 After :c:func:`hubble_sat_packet_send` completes the full transmission
 sequence:

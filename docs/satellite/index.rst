@@ -332,7 +332,8 @@ port typically:
 2. Enables the satellite radio front-end.
 3. Builds radio frames from the packet for each retry.
 4. Sends the frames through the board radio implementation.
-5. Sleeps until the next retry interval when more retries remain.
+5. Sleeps until the next retry when it starts within the transmission time and
+   the mode's maximum number of transmissions is not reached.
 6. Disables the satellite radio front-end.
 7. Releases the transmission lock or semaphore.
 
@@ -344,9 +345,10 @@ supports concurrent operation.
 Reliability and Clock Drift
 ***************************
 
-The reliability mode selects the number of retries and their spacing, trading
-delivery probability against energy use. For modes with retries, the SDK also
-adds transmissions to compensate for accumulated clock drift.
+The reliability mode selects the spacing of the retries and their maximum
+number, trading delivery probability against energy use. For modes with
+retries, the SDK also transmits for longer to compensate for accumulated clock
+drift.
 
 * :ref:`hubble_satellite_reliability` — the reliability modes and how to choose
   one for your power budget.
