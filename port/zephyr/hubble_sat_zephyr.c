@@ -32,12 +32,12 @@ static inline int16_t _time_offset_get_ms(void)
 }
 
 int hubble_sat_port_packet_send(const struct hubble_sat_packet *packet,
-				uint8_t retries, uint8_t interval_s)
+				uint32_t duration_ms, uint32_t interval_ms,
+				uint16_t tx_count_max)
 {
 	int ret;
-#ifdef CONFIG_HUBBLE_SAT_NETWORK_PACKET_SENT_CB
-	const uint8_t tx_count = retries;
-#endif
+	int64_t start_ms;
+	uint16_t tx_index = 0U;
 
 	/* Should we add a parameter in the API instead of K_FOREVER ? */
 	k_sem_take(&_trans_sem, K_FOREVER);
@@ -47,8 +47,11 @@ int hubble_sat_port_packet_send(const struct hubble_sat_packet *packet,
 		goto enable_error;
 	}
 
-	while (retries-- > 0) {
+	start_ms = k_uptime_get();
+
+	while (true) {
 		struct hubble_sat_packet_frames frames = {0};
+		int64_t sleep_ms;
 
 		ret = hubble_sat_packet_frames_get(packet, &frames);
 		if (ret != 0) {
@@ -61,16 +64,24 @@ int hubble_sat_port_packet_send(const struct hubble_sat_packet *packet,
 		}
 
 #ifdef CONFIG_HUBBLE_SAT_NETWORK_PACKET_SENT_CB
-		hubble_sat_packet_sent_cb(packet, &frames,
-					  (tx_count - retries) - 1U, tx_count);
+		hubble_sat_packet_sent_cb(packet, &frames, tx_index);
 #endif
 
-		if (retries > 0) {
-			uint32_t sleep_ms =
-				MAX(0, (interval_s * MSEC_PER_SEC) +
-					       (int64_t)_time_offset_get_ms());
-			k_sleep(K_MSEC(sleep_ms));
+		tx_index++;
+		if (tx_index >= tx_count_max) {
+			break;
 		}
+
+		/* MAX() evaluates twice: draw the offset once */
+		sleep_ms = (int64_t)interval_ms + _time_offset_get_ms();
+		sleep_ms = MAX(0, sleep_ms);
+
+		/* The next transmission must start within the duration */
+		if ((k_uptime_get() - start_ms + sleep_ms) >= duration_ms) {
+			break;
+		}
+
+		k_sleep(K_MSEC(sleep_ms));
 	}
 
 end:

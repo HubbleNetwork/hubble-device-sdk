@@ -94,17 +94,32 @@ int hubble_sat_port_deinit(void);
  * platform-specific radio implementation. It handles re-transmissions
  * internally.
  *
+ * The first transmission starts right away. After each transmission the
+ * port waits @p interval_ms plus a random offset, and starts the next one
+ * if it starts less than @p duration_ms after the first one started, until
+ * @p tx_count_max transmissions were made. The last transmission can end
+ * after @p duration_ms. hubble_sat_packet_sent_cb() is called after each
+ * successful transmission when CONFIG_HUBBLE_SAT_NETWORK_PACKET_SENT_CB is
+ * enabled.
+ *
  * @note This function blocks the caller during the whole transmission.
  * @note This API is thread safe.
  *
- * @param packet Pointer to the packet structure containing the data to transmit.
- * @param retries The number of times this packet must be transmit.
- * @param interval_s The time interval between transmissions.
+ * @param packet       Pointer to the packet structure containing the data to
+ *                     transmit.
+ * @param duration_ms  Time, from the start of the first transmission, during
+ *                     which a transmission can start. With 0 the packet is
+ *                     transmitted once.
+ * @param interval_ms  The time interval between transmissions, in
+ *                     milliseconds.
+ * @param tx_count_max Maximum number of transmissions. At least one
+ *                     transmission is made.
  *
  * @return 0 on successful transmission, negative error code on failure.
  */
 int hubble_sat_port_packet_send(const struct hubble_sat_packet *packet,
-				uint8_t retries, uint8_t interval_s);
+				uint32_t duration_ms, uint32_t interval_ms,
+				uint16_t tx_count_max);
 
 /**
  * @brief Transmit a DTM test packet over the satellite radio.
