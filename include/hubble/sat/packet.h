@@ -72,7 +72,7 @@ struct hubble_sat_packet {
  */
 struct hubble_sat_packet_frames {
 	/** @brief Individual frames derived from a Hubble packet. */
-	struct {
+	struct hubble_sat_packet_frame {
 		/** @brief Encoded payload data for this frame. */
 		uint8_t data[HUBBLE_PACKET_FRAME_PAYLOAD_MAX_SIZE];
 		/** @brief Channel on which this frame should be transmitted. */
