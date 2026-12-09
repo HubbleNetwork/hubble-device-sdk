@@ -33,7 +33,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Pass Prediction" href="pass-prediction.html" />
+    <link rel="next" title="Persisting Counters Across Reboots" href="counter-persistence.html" />
     <link rel="prev" title="Best Practices" href="index.html" />
   <meta name="docs-base-path" content="/hubble-device-sdk/">
   <meta name="color-scheme" content="dark light">
@@ -274,6 +274,13 @@
 <li class="toctree-l3"><a class="reference internal" href="#accounting-for-time-drifts">Accounting for Time Drifts</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#tips-for-handling-time-persistence-across-power-cycles">Tips for Handling Time Persistence Across Power Cycles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#encryption-and-time-dependency">Encryption and Time Dependency</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="counter-persistence.html">Persisting Counters Across Reboots</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="counter-persistence.html#what-happens-without-persistence">What Happens Without Persistence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="counter-persistence.html#persisting-the-time-counter-device-uptime-mode">Persisting the Time Counter (Device Uptime Mode)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="counter-persistence.html#persisting-the-sequence-counter">Persisting the Sequence Counter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="counter-persistence.html#storage-considerations">Storage Considerations</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="pass-prediction.html">Pass Prediction</a><ul>
@@ -578,7 +585,7 @@ encryption.</p>
 
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="index.html" class="btn btn-neutral float-left" title="Best Practices" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="pass-prediction.html" class="btn btn-neutral float-right" title="Pass Prediction" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="counter-persistence.html" class="btn btn-neutral float-right" title="Persisting Counters Across Reboots" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

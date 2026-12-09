@@ -276,6 +276,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../best-practices/time-management.html#encryption-and-time-dependency">Encryption and Time Dependency</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../best-practices/counter-persistence.html">Persisting Counters Across Reboots</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/counter-persistence.html#what-happens-without-persistence">What Happens Without Persistence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/counter-persistence.html#persisting-the-time-counter-device-uptime-mode">Persisting the Time Counter (Device Uptime Mode)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/counter-persistence.html#persisting-the-sequence-counter">Persisting the Sequence Counter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/counter-persistence.html#storage-considerations">Storage Considerations</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../best-practices/pass-prediction.html">Pass Prediction</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../best-practices/pass-prediction.html#prerequisites">Prerequisites</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../best-practices/pass-prediction.html#the-api-at-a-glance">The API at a Glance</a></li>
@@ -436,7 +443,7 @@ shared by every Hubble Device SDK network.</p>
 <li><p>Useful for resuming from a known state after reboot</p></li>
 </ul>
 </p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>// Unix time mode example
+<p><div class="highlight-none notranslate"><div class="highlight"><pre><span></span>// Unix time mode example
 uint64_t unix_time_ms = 1705881600000; // Current Unix Epoch time
 int ret = hubble_init(unix_time_ms, master_key);
 
@@ -447,6 +454,11 @@ int ret = hubble_init(0, master_key);
 uint64_t saved_counter = load_from_flash();
 int ret = hubble_init(saved_counter, master_key);
 </pre></div>
+</div>
+</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>In device uptime mode, applications should store the value returned by <a class="reference internal" href="#group__hubble__api_1ga24bdc845c6f152280edc575816ee3adf"><span class="std std-ref">hubble_counter_get()</span></a> in non-volatile storage and pass it back here on the next boot. Starting from 0 on every boot repeats the counter values, and with them the encryption nonces, of earlier boots. See the “Persisting Counters Across Reboots” best-practices guide.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -683,6 +695,101 @@ int ret = hubble_init(saved_counter, master_key);
 <dd class="field-even"><p>0 on success, non-zero on error. </p>
 </dd>
 </dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl id="hubble-sys-port">
+<dt class="sig sig-object cpp">
+<span class="target" id="group__hubble__sys__port"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Hubble</span> <span class="pre">Network</span> <span class="pre">System</span> <span class="pre">Port</span> <span class="pre">APIs</span></span></dt>
+<dd><p>Hubble Network System Port APIs. </p>
+<p>Platform services the SDK needs from the port or from the application. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv417hubble_uptime_getv">
+<span id="_CPPv317hubble_uptime_getv"></span><span id="_CPPv217hubble_uptime_getv"></span><span id="hubble_uptime_get__void"></span><span class="target" id="group__hubble__sys__port_1gaf266797330d409efeac1e981719ca479"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">hubble_uptime_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv417hubble_uptime_getv" title="Link to this definition"></a><br /></dt>
+<dd><p>Retrieve the target system uptime. </p>
+<p>This function returns the current uptime of the target system. The uptime is measured in milliseconds since the system was started.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The current uptime of the target system in milliseconds. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv427hubble_sequence_counter_getv">
+<span id="_CPPv327hubble_sequence_counter_getv"></span><span id="_CPPv227hubble_sequence_counter_getv"></span><span id="hubble_sequence_counter_get__void"></span><span class="target" id="group__hubble__sys__port_1ga158e89a3efe582fea1d53bf8d684e41a"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">hubble_sequence_counter_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv427hubble_sequence_counter_getv" title="Link to this definition"></a><br /></dt>
+<dd><p>Retrieves the next sequence counter value. </p>
+<p>This function returns the sequence number used by the next BLE advertisement or satellite packet. The sequence counter is a 10-bit value (0-1023) that increments with each BLE advertisement and satellite packet and is used for:<ul class="simple">
+<li><p>Key rotation and derivation</p></li>
+<li><p>Nonce generation for encryption</p></li>
+<li><p>BLE address generation</p></li>
+<li><p>Ensuring uniqueness of advertisements and packets</p></li>
+</ul>
+</p>
+<p>The sequence counter automatically wraps around to 0 when it reaches the maximum value (1023).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This function can be overridden by the application with custom sequence counter logic by defining the symbol <code class="docutils literal notranslate"><span class="pre">CONFIG_HUBBLE_NETWORK_SEQUENCE_NONCE_CUSTOM</span></code></p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The default implementation keeps the counter in RAM and restarts at 0 after a reset, so after a reboot the device can repeat sequence values it already used with the same time counter, and with them the encryption nonces. Applications should provide an implementation that persists the counter in non-volatile storage. See the “Persisting Counters Across Reboots” best-practices guide.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The next sequence counter value (0-1023). </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv410hubble_log16hubble_log_levelPKcz">
+<span id="_CPPv310hubble_log16hubble_log_levelPKcz"></span><span id="_CPPv210hubble_log16hubble_log_levelPKcz"></span><span id="hubble_log__hubble_log_level.cCP.z"></span><span class="target" id="group__hubble__sys__port_1gaf98d6eb7b1c5e27c61026280a5dcb417"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">hubble_log</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="n"><span class="pre">hubble_log_level</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">level</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">format</span></span>, <span class="p"><span class="pre">...</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv410hubble_log16hubble_log_levelPKcz" title="Link to this definition"></a><br /></dt>
+<dd><p>Logs a message with a specified log level. </p>
+<p>This function logs a formatted message to the logging system with the specified log level. The message format and additional arguments follow the same conventions as printf.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>level</strong> – The log level of the message. This should be one of the values defined in the <code class="docutils literal notranslate"><span class="pre">hubble_log_level</span></code> enum. </p></li>
+<li><p><strong>format</strong> – The format string for the log message. This follows the same syntax as the printf format string. </p></li>
+<li><p><strong>...</strong> – Additional arguments for the format string.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Returns 0 indicating success. Non-zero value otherwise. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv416hubble_lock_initv">
+<span id="_CPPv316hubble_lock_initv"></span><span id="_CPPv216hubble_lock_initv"></span><span id="hubble_lock_init__void"></span><span class="target" id="group__hubble__sys__port_1ga2b137e452303224569eea59f24528067"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">hubble_lock_init</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv416hubble_lock_initv" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize the internal lock. </p>
+<p>Performs any one-time setup required to use <a class="reference internal" href="#group__hubble__sys__port_1gab501340f0300bcc7724e1f0dc3b40944"><span class="std std-ref">hubble_lock</span></a> (for example, creating the underlying mutex on platforms that cannot statically initialize one). Called by <a class="reference internal" href="#group__hubble__api_1ga03991712b4f80ded966f4f58e3e8813c"><span class="std std-ref">hubble_init()</span></a> before any locking takes place.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>0 on success, negative error code on failure. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv411hubble_lockv">
+<span id="_CPPv311hubble_lockv"></span><span id="_CPPv211hubble_lockv"></span><span id="hubble_lock__void"></span><span class="target" id="group__hubble__sys__port_1gab501340f0300bcc7724e1f0dc3b40944"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">hubble_lock</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv411hubble_lockv" title="Link to this definition"></a><br /></dt>
+<dd><p>Acquire the internal lock. </p>
+<p>Provides mutual exclusion for the SDK’s shared mutable state.</p>
+<p>The locked region includes the call to <a class="reference internal" href="#group__hubble__sys__port_1ga158e89a3efe582fea1d53bf8d684e41a"><span class="std std-ref">hubble_sequence_counter_get()</span></a>, which may be application-provided and may block (for example, reading or persisting the counter from flash). The implementation must therefore be a blocking-capable mutex, NOT a non-blocking critical section such as scheduler suspension or an interrupt-disabling spinlock. Calls may be nested by the same execution context, so the mutex must be recursive. Initialized by <a class="reference internal" href="#group__hubble__sys__port_1ga2b137e452303224569eea59f24528067"><span class="std std-ref">hubble_lock_init</span></a>. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv413hubble_unlockv">
+<span id="_CPPv313hubble_unlockv"></span><span id="_CPPv213hubble_unlockv"></span><span id="hubble_unlock__void"></span><span class="target" id="group__hubble__sys__port_1ga71dde2597474b6b6c950854372d1a572"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">hubble_unlock</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv413hubble_unlockv" title="Link to this definition"></a><br /></dt>
+<dd><p>Release the internal lock. </p>
+<p>Releases a lock previously acquired with <a class="reference internal" href="#group__hubble__sys__port_1gab501340f0300bcc7724e1f0dc3b40944"><span class="std std-ref">hubble_lock</span></a>. </p>
 </dd></dl>
 
 </div>

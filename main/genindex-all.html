@@ -273,6 +273,13 @@
 <li class="toctree-l3"><a class="reference internal" href="best-practices/time-management.html#encryption-and-time-dependency">Encryption and Time Dependency</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="best-practices/counter-persistence.html">Persisting Counters Across Reboots</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="best-practices/counter-persistence.html#what-happens-without-persistence">What Happens Without Persistence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="best-practices/counter-persistence.html#persisting-the-time-counter-device-uptime-mode">Persisting the Time Counter (Device Uptime Mode)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="best-practices/counter-persistence.html#persisting-the-sequence-counter">Persisting the Sequence Counter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="best-practices/counter-persistence.html#storage-considerations">Storage Considerations</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="best-practices/pass-prediction.html">Pass Prediction</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="best-practices/pass-prediction.html#prerequisites">Prerequisites</a></li>
 <li class="toctree-l3"><a class="reference internal" href="best-practices/pass-prediction.html#the-api-at-a-glance">The API at a Glance</a></li>
@@ -456,6 +463,12 @@
 </li>
       <li><a href="api/core.html#_CPPv414hubble_key_setPKv">hubble_key_set (C++ function)</a>
 </li>
+      <li><a href="api/core.html#_CPPv411hubble_lockv">hubble_lock (C++ function)</a>
+</li>
+      <li><a href="api/core.html#_CPPv416hubble_lock_initv">hubble_lock_init (C++ function)</a>
+</li>
+      <li><a href="api/core.html#_CPPv410hubble_log16hubble_log_levelPKcz">hubble_log (C++ function)</a>
+</li>
       <li><a href="api/satellite.html#c.HUBBLE_PACKET_FRAME_MAX_SIZE">HUBBLE_PACKET_FRAME_MAX_SIZE (C macro)</a>
 </li>
       <li><a href="api/satellite.html#c.HUBBLE_PACKET_FRAME_PAYLOAD_MAX_SIZE">HUBBLE_PACKET_FRAME_PAYLOAD_MAX_SIZE (C macro)</a>
@@ -578,9 +591,15 @@
 </li>
       <li><a href="api/satellite.html#_CPPv4N28hubble_sat_transmission_mode29HUBBLE_SAT_RELIABILITY_NORMALE">hubble_sat_transmission_mode::HUBBLE_SAT_RELIABILITY_NORMAL (C++ enumerator)</a>
 </li>
+      <li><a href="api/core.html#_CPPv427hubble_sequence_counter_getv">hubble_sequence_counter_get (C++ function)</a>
+</li>
       <li><a href="api/core.html#_CPPv415hubble_time_getv">hubble_time_get (C++ function)</a>
 </li>
       <li><a href="api/core.html#_CPPv415hubble_time_set8uint64_t">hubble_time_set (C++ function)</a>
+</li>
+      <li><a href="api/core.html#_CPPv413hubble_unlockv">hubble_unlock (C++ function)</a>
+</li>
+      <li><a href="api/core.html#_CPPv417hubble_uptime_getv">hubble_uptime_get (C++ function)</a>
 </li>
       <li><a href="api/satellite.html#c.HUBBLE_WAIT_SYMBOL_OFF_US">HUBBLE_WAIT_SYMBOL_OFF_US (C macro)</a>
 </li>
