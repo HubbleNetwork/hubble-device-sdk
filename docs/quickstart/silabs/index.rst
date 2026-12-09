@@ -30,7 +30,7 @@ Prerequisites
 
    .. tab:: Command line
 
-      `Simplicity SDK <https://github.com/SiliconLabs/simplicity_sdk>`_,
+      `Simplicity SDK <https://www.silabs.com/software-and-tools/simplicity-software-development-kit>`__,
       ``slc-cli``, the Arm GNU toolchain (``gcc-arm-none-eabi``), and
       Simplicity Commander (``commander``), installed with the
       `Silicon Labs Tool (SLT) <https://docs.silabs.com/simplicity-installer-slt/latest/slt-getting-started-slt-cli/first-time-installation-setup>`_.
