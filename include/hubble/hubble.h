@@ -91,7 +91,7 @@ int hubble_init(uint64_t initial_time, const void *key);
  * @brief De-initializes the Hubble Device SDK.
  *
  * Reverts the state set by @ref hubble_init, @ref hubble_key_set and
- * @ref hubble_time_set: the SDK forgets the key pointer, the Unix time and
+ * @ref hubble_time_set. The SDK forgets the key pointer, the Unix time and
  * the initial counter value. APIs that need a key or the time fail until
  * the SDK is initialized again with @ref hubble_init. The key buffer is
  * owned by the caller and is not modified.
