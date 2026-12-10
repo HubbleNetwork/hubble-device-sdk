@@ -1,0 +1,1191 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Threat Model: Terrestrial Network, Device Uptime &mdash; Hubble Device SDK Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=1ff6e888" />
+
+  
+    <link rel="shortcut icon" href="../_static/hubble.png"/>
+    <link rel="canonical" href="https://HubbleNetwork.github.io/hubble-device-sdk/main/security/threat-model-terrestrial-uptime.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/js/version-selector.js?v=f9710a61"></script>
+      <script>let toggleHintShow = 'Click to show';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Hubble Network Security Vulnerability Handling" href="vulnerability-process.html" />
+    <link rel="prev" title="Threat Model: Terrestrial Network, Unix Time" href="threat-model-terrestrial-unix-time.html" />
+  <meta name="docs-base-path" content="/hubble-device-sdk/">
+  <meta name="color-scheme" content="dark light">
+  <meta name="algolia-site-verification" content="5A89F681C1955ED8" />
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  <script type="module" src="../_static/js/dark-mode-toggle.min.mjs"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Hubble Device SDK
+              <img src="../_static/hubble-logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+  <div data-nosnippet>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/index.html">Introduction</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../introduction/index.html#the-networks">The Networks</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../introduction/index.html#terrestrial-network-ble">Terrestrial Network (BLE)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../introduction/index.html#satellite-network">Satellite Network</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../introduction/index.html#key-characteristics">Key Characteristics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../introduction/index.html#platform-support">Platform Support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../introduction/index.html#where-to-go-next">Where to go next</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../architecture/index.html#service-modules">Service Modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../architecture/index.html#satellite-module">Satellite Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../architecture/index.html#ble-network-module">BLE Network Module</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture/index.html#port-layer">Port Layer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../architecture/project-organization.html">Project Organization</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../terrestrial/index.html">Terrestrial Network Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../terrestrial/index.html#introduction">Introduction</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../terrestrial/index.html#key-features">Key Features</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../terrestrial/index.html#how-it-works">How It Works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../terrestrial/index.html#advertising-packet">Advertising Packet</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../terrestrial/index.html#packet-header">Packet Header</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../terrestrial/index.html#addressing">Addressing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../terrestrial/index.html#payload-structure">Payload Structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../terrestrial/index.html#customer-payload">Customer Payload</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../terrestrial/index.html#api-overview">API Overview</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../terrestrial/index.html#initialization">Initialization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../terrestrial/index.html#time-management">Time Management</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../terrestrial/index.html#encryption-key-management">Encryption Key Management</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../terrestrial/index.html#advertisement-retrieval">Advertisement Retrieval</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../terrestrial/index.html#common-api-workflow">Common API Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../terrestrial/index.html#configuration-notes">Configuration Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../satellite/index.html">Satellite Network Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../satellite/index.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../satellite/index.html#how-it-works">How It Works</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../satellite/index.html#packet-generation">Packet Generation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../satellite/index.html#transmission">Transmission</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../satellite/index.html#pass-prediction">Pass Prediction</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../satellite/index.html#orbital-parameters-satellites-information">Orbital Parameters (Satellites information)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../satellite/index.html#computing-a-pass">Computing a Pass</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../satellite/index.html#common-api-workflow">Common API Workflow</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../satellite/index.html#continuous-transmission">Continuous Transmission</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../satellite/index.html#dual-stack-with-pass-prediction">Dual Stack with Pass Prediction</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../satellite/index.html#radio-timing">Radio Timing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../satellite/index.html#reliability-and-clock-drift">Reliability and Clock Drift</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../satellite/index.html#supporting-new-boards">Supporting New Boards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../satellite/index.html#configuration-notes">Configuration Notes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../satellite/reliability.html">Reliability and Power Consumption</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../satellite/clock-drift.html">Clock Drift Compensation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../satellite/board-support.html">Supporting New Boards</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../satellite/companion-tool.html">Dual-Stack Companion Tool</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart/index.html">Platform Setup</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../quickstart/zephyr/index.html">Zephyr</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/zephyr/index.html#adding-hubble-network-to-zephyr">Adding Hubble Network to Zephyr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/zephyr/index.html#using-hubble-network-as-the-manifest-repository">Using Hubble Network as the manifest repository</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../quickstart/freertos/index.html">FreeRTOS</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/freertos/index.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/freertos/index.html#adding-hubble-network-to-freertos">Adding Hubble Network to FreeRTOS</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../quickstart/ti/index.html">TI SDK (SysConfig)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/ti/index.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/ti/index.html#adding-the-hubble-device-sdk-sysconfig-product">Adding the Hubble Device SDK SysConfig Product</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/ti/index.html#configuring-the-hubble-module-in-a-syscfg-script">Configuring the Hubble Module in a <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> Script</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/ti/index.html#configuring-the-radio-for-satellite">Configuring the Radio for Satellite</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/ti/index.html#using-code-composer-studio-ccs">Using Code Composer Studio (CCS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/ti/index.html#building-the-application">Building the Application</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../quickstart/silabs/index.html">SiLabs Simplicity SDK</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/silabs/index.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/silabs/index.html#installing-the-extension">Installing the Extension</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/silabs/index.html#adding-hubble-network-to-a-project">Adding Hubble Network to a Project</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/silabs/index.html#configuration">Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/silabs/index.html#building-and-running-your-first-application">Building and Running Your First Application</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../quickstart/esp-idf/index.html">ESP-IDF</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/esp-idf/index.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/esp-idf/index.html#adding-hubble-network-to-an-esp-idf-project">Adding Hubble Network to an ESP-IDF Project</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/esp-idf/index.html#enabling-hubble-modules">Enabling Hubble Modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/esp-idf/index.html#satellite-network-required-phy-blob">Satellite Network: Required PHY Blob</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../quickstart/bare-metal/index.html">Bare Metal</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/bare-metal/index.html#requirements">Requirements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/bare-metal/index.html#overview">Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/bare-metal/index.html#counter-source">Counter Source</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/bare-metal/index.html#source-files">Source Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/bare-metal/index.html#configuration-defines">Configuration Defines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/bare-metal/index.html#abstraction-layers">Abstraction Layers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/bare-metal/index.html#complete-example">Complete Example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/bare-metal/index.html#validation">Validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../quickstart/bare-metal/index.html#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../integration_guides/index.html">Integration Guides</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../integration_guides/ncs/index.html">Nordic nRF Connect SDK Integration Guide</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#supported-ncs-version-and-boards">Supported NCS Version and Boards</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#create-your-hubble-account">Create your Hubble Account</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#sdk-setup">SDK Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#board-bring-up">Board Bring-Up</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#project-configuration">Project Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#preparing-for-satellite-transmission">Preparing for Satellite Transmission</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#handling-the-hubble-device-key">Handling the Hubble Device Key</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#initializing-the-hubble-device-sdk">Initializing the Hubble Device SDK</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#the-pass-prediction-loop">The Pass Prediction Loop</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#building-and-flashing">Building and Flashing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#verifying-the-application">Verifying the Application</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ncs/index.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../integration_guides/ti/index.html">TI SimpleLink Integration Guide</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#supported-devices-and-sdk-version">Supported Devices and SDK Version</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#create-your-hubble-account">Create your Hubble Account</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#sdk-setup">SDK Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#project-configuration">Project Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#preparing-for-satellite-transmission">Preparing for Satellite Transmission</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#handling-the-hubble-device-key">Handling the Hubble Device Key</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#initializing-the-hubble-device-sdk">Initializing the Hubble Device SDK</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#the-pass-prediction-loop">The Pass Prediction Loop</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#building-and-flashing">Building and Flashing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#verifying-the-application">Verifying the Application</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/ti/index.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../integration_guides/silabs/index.html">SiLabs (FreeRTOS) Integration Guide</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#supported-devices-and-sdk-version">Supported Devices and SDK Version</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#create-your-hubble-account">Create your Hubble Account</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#sdk-setup">SDK Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#project-configuration">Project Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#preparing-for-satellite-transmission">Preparing for Satellite Transmission</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#handling-the-hubble-device-key">Handling the Hubble Device Key</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#initializing-the-hubble-device-sdk">Initializing the Hubble Device SDK</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#the-pass-prediction-loop">The Pass Prediction Loop</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#building-and-flashing">Building and Flashing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#verifying-the-application">Verifying the Application</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/silabs/index.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../integration_guides/esp-idf/index.html">ESP-IDF Integration Guide</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#supported-devices-and-sdk-version">Supported Devices and SDK Version</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#create-your-hubble-account">Create your Hubble Account</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#sdk-setup">SDK Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#project-configuration">Project Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#preparing-for-satellite-transmission">Preparing for Satellite Transmission</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#handling-the-hubble-device-key">Handling the Hubble Device Key</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#initializing-the-hubble-device-sdk">Initializing the Hubble Device SDK</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#the-pass-prediction-loop">The Pass Prediction Loop</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#building-and-flashing">Building and Flashing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#verifying-the-application">Verifying the Application</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integration_guides/esp-idf/index.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../best-practices/index.html">Best Practices</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../best-practices/time-management.html">Time Management</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/time-management.html#provisioning-unix-time">Provisioning Unix Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/time-management.html#accounting-for-time-drifts">Accounting for Time Drifts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/time-management.html#tips-for-handling-time-persistence-across-power-cycles">Tips for Handling Time Persistence Across Power Cycles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/time-management.html#encryption-and-time-dependency">Encryption and Time Dependency</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../best-practices/counter-persistence.html">Persisting Counters Across Reboots</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/counter-persistence.html#what-happens-without-persistence">What Happens Without Persistence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/counter-persistence.html#persisting-the-time-counter-device-uptime-mode">Persisting the Time Counter (Device Uptime Mode)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/counter-persistence.html#persisting-the-sequence-counter">Persisting the Sequence Counter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/counter-persistence.html#storage-considerations">Storage Considerations</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../best-practices/pass-prediction.html">Pass Prediction</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/pass-prediction.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/pass-prediction.html#the-api-at-a-glance">The API at a Glance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/pass-prediction.html#getting-a-satellite-pass">Getting a satellite pass</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/pass-prediction.html#reading-the-result">Reading the Result</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/pass-prediction.html#selecting-the-minimum-elevation-angle">Selecting the Minimum Elevation Angle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/pass-prediction.html#getting-multiple-passes-in-the-future">Getting Multiple Passes in the Future</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/pass-prediction.html#time-drift-and-the-search-start">Time, Drift, and the Search Start</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../best-practices/pass-prediction.html#decision-summary">Decision Summary</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Security</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="cryptography.html">Cryptographic Overview</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="cryptography.html#key-concepts">Key concepts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cryptography.html#encryption-steps">Encryption steps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cryptography.html#attack-model">Attack model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cryptography.html#additional-references">Additional references</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="threat-model-terrestrial-unix-time.html">Threat Model: Terrestrial Network, Unix Time</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="threat-model-terrestrial-unix-time.html#scope">Scope</a></li>
+<li class="toctree-l3"><a class="reference internal" href="threat-model-terrestrial-unix-time.html#system-overview">System Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="threat-model-terrestrial-unix-time.html#assets">Assets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="threat-model-terrestrial-unix-time.html#assumptions">Assumptions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="threat-model-terrestrial-unix-time.html#adversaries">Adversaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="threat-model-terrestrial-unix-time.html#cryptographic-attack-model">Cryptographic Attack Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="threat-model-terrestrial-unix-time.html#threat-summary">Threat Summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="threat-model-terrestrial-unix-time.html#threats">Threats</a></li>
+<li class="toctree-l3"><a class="reference internal" href="threat-model-terrestrial-unix-time.html#integrator-checklist">Integrator Checklist</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Threat Model: Terrestrial Network, Device Uptime</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#scope">Scope</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#system-overview">System Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#assets">Assets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#assumptions">Assumptions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#adversaries">Adversaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#cryptographic-attack-model">Cryptographic Attack Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#threat-summary">Threat Summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#threats">Threats</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#comparison-with-unix-time">Comparison with Unix Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#integrator-checklist">Integrator Checklist</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="vulnerability-process.html">Hubble Network Security Vulnerability Handling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="vulnerability-process.html#introduction">Introduction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vulnerability-process.html#security-issue-management">Security Issue Management</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vulnerability-process.html#fix-recommendations">Fix Recommendations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vulnerability-process.html#vulnerability-notification">Vulnerability Notification</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vulnerability-process.html#backporting-of-security-vulnerabilities">Backporting of Security Vulnerabilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="vulnerabilities.html">Vulnerabilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../releases/index.html">Release Notes and Lifecycle</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../releases/index.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../releases/index.html#release-lifecycle">Release Lifecycle</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/index.html#development-phase">Development Phase</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/index.html#release-candidate-phase">Release Candidate Phase</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/index.html#hardening-and-validation-phase">Hardening and Validation Phase</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../releases/index.html#release-model">Release Model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/index.html#version-components">Version Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/index.html#versioning-rules">Versioning Rules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/index.html#development-versions">Development Versions</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../releases/index.html#release-types">Release Types</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/index.html#stable-releases">Stable Releases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/index.html#long-term-support-lts-releases">Long-Term Support (LTS) Releases</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../releases/index.html#support-policy">Support Policy</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/index.html#id1">Stable Releases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/index.html#long-term-support-releases">Long-Term Support Releases</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../releases/index.html#release-schedule">Release Schedule</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/index.html#regular-releases">Regular Releases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/index.html#release-announcements">Release Announcements</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../releases/index.html#migration-and-upgrade-guidance">Migration and Upgrade Guidance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../releases/index.html#release-notes">Release Notes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/compatibility.html">Compatibility</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/3.2.html">Release 3.2.0</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/3.1.html">Release 3.1.0</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/3.0.html">Release 3.0.0</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/2.0.html">Release 2.0.0</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/1.0.html">Release 1.0.0</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api/index.html">API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/core.html">Core API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/ble.html">BLE Network API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/satellite.html">Satellite Network API</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/satellite.html#application-apis">Application APIs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/satellite.html#port-apis">Port APIs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../api/challenge.html">Challenge-Response API</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Configuration Options</a></li>
+</ul>
+
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Hubble Device SDK</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+  <!--  -->
+  
+  
+  
+  
+
+  <li><a href="../index.html">Docs</a> &raquo;</li>
+  
+     <li><a href="index.html">Security</a> &raquo;</li>
+  
+  <li>Threat Model: Terrestrial Network, Device Uptime</li>
+
+
+  <li class="wy-breadcrumbs-aside">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"/>
+  </li>
+  <li class="wy-breadcrumbs-aside">
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  
+           <div itemprop="articleBody">
+             
+  <section id="threat-model-terrestrial-network-device-uptime">
+<span id="threat-model-terrestrial-uptime"></span><h1>Threat Model: Terrestrial Network, Device Uptime<a class="headerlink" href="#threat-model-terrestrial-network-device-uptime" title="Link to this heading"></a></h1>
+<p>This page is the threat model for a device that uses the Hubble Terrestrial
+Network (BLE) with <code class="docutils literal notranslate"><span class="pre">CONFIG_HUBBLE_COUNTER_SOURCE_DEVICE_UPTIME</span></code>. The model
+for <code class="docutils literal notranslate"><span class="pre">CONFIG_HUBBLE_COUNTER_SOURCE_UNIX_TIME</span></code> is in
+<a class="reference internal" href="threat-model-terrestrial-unix-time.html#threat-model-terrestrial-unix-time"><span class="std std-ref">Threat Model: Terrestrial Network, Unix Time</span></a>.</p>
+<section id="scope">
+<h2>Scope<a class="headerlink" href="#scope" title="Link to this heading"></a></h2>
+<p>In scope:</p>
+<ul class="simple">
+<li><p>The device side of the terrestrial network: <code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_init()</span></code>,
+<code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_key_set()</span></code> and <code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_ble_advertise_get()</span></code>, and the
+common code behind them.</p></li>
+<li><p>The advertisement on the air, from the device antenna to a gateway.</p></li>
+<li><p>The application duties the SDK depends on: key storage, the initial counter
+value and handing the advertisement to the BLE stack.</p></li>
+</ul>
+<p>Out of scope:</p>
+<ul class="simple">
+<li><p>The satellite network and the challenge-response API.</p></li>
+<li><p>Gateway and backend implementation. Where a threat depends on backend
+behavior, the entry says so and states no backend guarantee.</p></li>
+<li><p>The BLE controller and host stack, the bootloader and firmware update.</p></li>
+</ul>
+</section>
+<section id="system-overview">
+<h2>System Overview<a class="headerlink" href="#system-overview" title="Link to this heading"></a></h2>
+<div class="graphviz"><img src="../_images/graphviz-1a7957b7d8a864256e388c26cf599da142936a71.png" alt="digraph {
+   rankdir = LR;
+   node [shape = box, style = rounded];
+   keystore [label = &quot;Key storage&quot;];
+   nvm [label = &quot;Counter storage\n(optional)&quot;];
+   app [label = &quot;Application&quot;];
+   sdk [label = &quot;Hubble Device SDK&quot;];
+   stack [label = &quot;BLE stack&quot;];
+   gw [label = &quot;Gateway&quot;];
+   backend [label = &quot;Hubble backend&quot;];
+
+   keystore -&gt; app [label = &quot;key or key id&quot;];
+   nvm -&gt; app [label = &quot;initial counter&quot;];
+   app -&gt; sdk [label = &quot;key, counter, payload&quot;];
+   sdk -&gt; app [label = &quot;service data&quot;];
+   app -&gt; stack;
+   stack -&gt; gw [label = &quot;BLE advertisement&quot;, style = dashed];
+   gw -&gt; backend;
+}" class="graphviz" /></div>
+<p>The dashed edge is the radio link. Anyone in range can receive it and transmit
+on it.</p>
+<p>The SDK derives everything in the advertisement from the master key, a time
+counter and a sequence number:</p>
+<ul class="simple">
+<li><p>The time counter is <code class="docutils literal notranslate"><span class="pre">(initial_counter</span> <span class="pre">+</span> <span class="pre">uptime_days)</span> <span class="pre">%</span> <span class="pre">128</span></code>.
+<code class="docutils literal notranslate"><span class="pre">initial_counter</span></code> is the <code class="docutils literal notranslate"><span class="pre">initial_time</span></code> argument of
+<code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_init()</span></code> and <code class="docutils literal notranslate"><span class="pre">uptime_days</span></code> is the platform uptime divided by
+the rotation period of 86400 seconds. The counter takes 128 values and
+repeats every 128 days of uptime. It carries no wall-clock time.</p></li>
+<li><p>The device rotates at multiples of 24 hours after boot, at an instant that is
+specific to the device.</p></li>
+<li><p>The ephemeral device identifier (EID) is 32 bits, derived from the master key
+and the time counter. A device has a pool of 128 EIDs.</p></li>
+<li><p>The sequence number is 10 bits (0 to 1023), sent in clear. The default
+implementation keeps it in RAM, starts at 0 on boot and increments on every
+call to <code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_ble_advertise_get()</span></code>. It does not reset when the EID
+rotates.</p></li>
+<li><p>The encryption key and the AES-CTR nonce are both derived from the master
+key, the time counter and the sequence number. One (time counter, sequence
+number) pair gives one key and one nonce, and a device has 128 x 1024 such
+pairs in total.</p></li>
+<li><p>The payload (0 to 13 bytes) is encrypted with AES-CTR. A CMAC over the
+ciphertext, computed with the same per-message key and truncated to 32 bits,
+is the authentication tag. The sequence number and the EID are not CMAC
+input; they are bound to the tag through key derivation. The 6-bit protocol
+version is not authenticated.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">CONFIG_HUBBLE_NETWORK_SECURITY_ENFORCE_NONCE_CHECK</span></code> (default) the SDK
+refuses to reuse a (time counter, sequence number) pair within the current
+counter value. The check state lives in RAM and restarts when the counter
+changes, so it does not see a pair that returns in a later pool cycle or
+after a reboot.</p></li>
+</ul>
+</section>
+<section id="assets">
+<h2>Assets<a class="headerlink" href="#assets" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Asset</p></th>
+<th class="head"><p>Property to protect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Master key</p></td>
+<td><p>Confidentiality. All EIDs, keys and nonces derive from it. There is no
+forward secrecy.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Customer payload</p></td>
+<td><p>Confidentiality and integrity on the air.</p></td>
+</tr>
+<tr class="row-even"><td><p>Device identity</p></td>
+<td><p>An observer without the key cannot tell which device sent an
+advertisement, and cannot link advertisements from different rotation
+periods.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Location and presence</p></td>
+<td><p>The backend places a device where a gateway heard it. A false sighting
+is an integrity failure.</p></td>
+</tr>
+<tr class="row-even"><td><p>Counter state</p></td>
+<td><p>Integrity and forward progress. The time counter selects the EID and the
+keys.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Availability</p></td>
+<td><p>Advertisements reach a gateway and resolve to the device.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="assumptions">
+<h2>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>The master key is unique per device and is provisioned over a channel the
+attacker cannot read.</p></li>
+<li><p>AES, CMAC and the SP 800-108 KDF hold their standard security claims, and
+the selected crypto provider implements them correctly.</p></li>
+<li><p>The backend knows the master key and resolves an advertisement by matching
+the EID against the 128 values of the device pool.</p></li>
+<li><p>Firmware is authentic. An attacker who runs code on the device has the same
+access as the application.</p></li>
+</ul>
+</section>
+<section id="adversaries">
+<h2>Adversaries<a class="headerlink" href="#adversaries" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Adversary</p></th>
+<th class="head"><p>Capabilities</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Passive observer</p></td>
+<td><p>Receives advertisements at one or more places, over any length of time.
+Holds no key.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Active radio attacker</p></td>
+<td><p>Passive observer that also transmits: replays, relays, forges and jams.</p></td>
+</tr>
+<tr class="row-even"><td><p>Physical attacker</p></td>
+<td><p>Has the device in hand: power cycling, debug port, flash readout and
+rewrite, fault injection, side channels.</p></td>
+</tr>
+</tbody>
+</table>
+<p>There is no time source to attack in this mode. The power supply takes its
+place: a reset moves the counter.</p>
+</section>
+<section id="cryptographic-attack-model">
+<h2>Cryptographic Attack Model<a class="headerlink" href="#cryptographic-attack-model" title="Link to this heading"></a></h2>
+<p>Attacks on the cryptography are assessed against indistinguishability under a
+ciphertext-only attack (IND-COA). The adversary and its goal are defined in
+<a class="reference internal" href="cryptography.html#crypto-attack-model"><span class="std std-ref">Attack model</span></a>. The results for this counter source are:</p>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">IND-COA assessment</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 58.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Target</p></th>
+<th class="head"><p>Result</p></th>
+<th class="head"><p>Threat</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Payload, pairs never repeated</p></td>
+<td><p>Holds. Each (time counter, sequence number) pair selects a fresh key
+and nonce through the KDF, and AES-CTR under a key used once gives a
+ciphertext that is indistinguishable from random. The result also
+holds against known and chosen payloads. In this mode the condition
+can be met for eight pool cycles at most at a constant advertising
+rate, and only with both counters persisted.</p></td>
+<td><p>None</p></td>
+</tr>
+<tr class="row-odd"><td><p>Payload, a pair repeated</p></td>
+<td><p>Broken. Two ciphertexts under one pair share the keystream. Equal
+payloads give equal ciphertext and tag, which the adversary detects
+with certainty. Different payloads give their XOR, and the redundancy
+of a 13-byte telemetry format is enough to separate them. A known
+payload gives the other one directly. A pair repeats after every
+reboot that restarts the counters and, for a device that advertises at
+a constant rate, within one to eight pool cycles. An adversary that
+records for eight cycles (1024 days of uptime) always gets repeated
+pairs, so IND-COA does not hold for a changing payload over the life
+of a device.</p></td>
+<td><p>TM-UP-02, TM-UP-03</p></td>
+</tr>
+<tr class="row-even"><td><p>EID, within one rotation period</p></td>
+<td><p>Broken by design. The EID is a fixed public value for the period, so
+two advertisements of one device are linked with certainty.</p></td>
+<td><p>TM-UP-07</p></td>
+</tr>
+<tr class="row-odd"><td><p>EID, across rotation periods</p></td>
+<td><p>Holds within one pool cycle, for advertisements taken from different
+counter values: the 128 EIDs are KDF outputs for different inputs and
+are independent without the key. Broken beyond that. The pool repeats,
+so an EID seen once identifies the device whenever it returns.</p></td>
+<td><p>TM-UP-04, TM-UP-08</p></td>
+</tr>
+<tr class="row-even"><td><p>Authentication tag</p></td>
+<td><p>No leak. The tag is a CMAC over the ciphertext, so it is a function of
+data the adversary already has and of the per-message key. The same key
+drives AES-CTR and CMAC without domain separation. The two uses collide
+only if a CMAC input block equals the CTR counter block, which a
+ciphertext-only adversary cannot arrange and which happens by chance
+with probability 2<sup>-128</sup> per message.</p></td>
+<td><p>TM-UP-09</p></td>
+</tr>
+<tr class="row-odd"><td><p>Payload length</p></td>
+<td><p>Leaks. The ciphertext is as long as the payload, with no padding.
+Length is outside the IND definition, but a payload whose length
+depends on its content gives that content away.</p></td>
+<td><p>TM-UP-08</p></td>
+</tr>
+<tr class="row-even"><td><p>Sequence number</p></td>
+<td><p>Sent in clear. It is not a ciphertext, but it keeps counting across a
+rotation and helps the adversary in the identity game.</p></td>
+<td><p>TM-UP-08</p></td>
+</tr>
+<tr class="row-odd"><td><p>Master key</p></td>
+<td><p>No recovery short of exhaustive search. One advertisement carries 64
+bits of check value (EID and tag), so two or three advertisements
+confirm a key guess offline. The time counter is one of 128 values, so
+the adversary knows the KDF input up to that choice. The search runs
+against all observed devices at once: with 2<sup>n</sup> devices in the
+table the expected work is 2<sup>k-n</sup> for a <em>k</em>-bit key. Select
+<code class="docutils literal notranslate"><span class="pre">CONFIG_HUBBLE_NETWORK_KEY_256</span></code> where a fleet-wide margin below 128
+bits is not acceptable. The result assumes a uniformly random key.</p></td>
+<td><p>TM-UP-01</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="threat-summary">
+<h2>Threat Summary<a class="headerlink" href="#threat-summary" title="Link to this heading"></a></h2>
+<p>Risk is a qualitative rating for a device with default configuration that
+sends a changing payload.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 12.0%" />
+<col style="width: 48.0%" />
+<col style="width: 25.0%" />
+<col style="width: 15.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>ID</p></th>
+<th class="head"><p>Threat</p></th>
+<th class="head"><p>STRIDE</p></th>
+<th class="head"><p>Risk</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>TM-UP-01</p></td>
+<td><p>Master key extraction</p></td>
+<td><p>Information disclosure</p></td>
+<td><p>High</p></td>
+</tr>
+<tr class="row-odd"><td><p>TM-UP-02</p></td>
+<td><p>Counter restart at reboot</p></td>
+<td><p>Information disclosure, tampering</p></td>
+<td><p>High</p></td>
+</tr>
+<tr class="row-even"><td><p>TM-UP-03</p></td>
+<td><p>Key and nonce reuse across pool cycles</p></td>
+<td><p>Information disclosure</p></td>
+<td><p>High</p></td>
+</tr>
+<tr class="row-odd"><td><p>TM-UP-04</p></td>
+<td><p>Long-term tracking through the EID pool</p></td>
+<td><p>Information disclosure</p></td>
+<td><p>High</p></td>
+</tr>
+<tr class="row-even"><td><p>TM-UP-05</p></td>
+<td><p>Replay without time limit</p></td>
+<td><p>Spoofing</p></td>
+<td><p>High</p></td>
+</tr>
+<tr class="row-odd"><td><p>TM-UP-06</p></td>
+<td><p>Tampering with the stored counter</p></td>
+<td><p>Tampering</p></td>
+<td><p>Medium</p></td>
+</tr>
+<tr class="row-even"><td><p>TM-UP-07</p></td>
+<td><p>Tracking within a rotation period</p></td>
+<td><p>Information disclosure</p></td>
+<td><p>Medium</p></td>
+</tr>
+<tr class="row-odd"><td><p>TM-UP-08</p></td>
+<td><p>Linking across rotations</p></td>
+<td><p>Information disclosure</p></td>
+<td><p>Medium</p></td>
+</tr>
+<tr class="row-even"><td><p>TM-UP-09</p></td>
+<td><p>Forgery and tampering on the air</p></td>
+<td><p>Spoofing, tampering</p></td>
+<td><p>Low</p></td>
+</tr>
+<tr class="row-odd"><td><p>TM-UP-10</p></td>
+<td><p>Sequence number exhaustion</p></td>
+<td><p>Denial of service</p></td>
+<td><p>Low</p></td>
+</tr>
+<tr class="row-even"><td><p>TM-UP-11</p></td>
+<td><p>Jamming and flooding</p></td>
+<td><p>Denial of service</p></td>
+<td><p>Medium</p></td>
+</tr>
+<tr class="row-odd"><td><p>TM-UP-12</p></td>
+<td><p>Unsafe configuration</p></td>
+<td><p>Tampering, information disclosure</p></td>
+<td><p>Medium</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="threats">
+<h2>Threats<a class="headerlink" href="#threats" title="Link to this heading"></a></h2>
+<section id="tm-up-01-master-key-extraction">
+<h3>TM-UP-01: Master key extraction<a class="headerlink" href="#tm-up-01-master-key-extraction" title="Link to this heading"></a></h3>
+<dl class="field-list simple">
+<dt class="field-odd">Adversary<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Physical attacker</p>
+</dd>
+<dt class="field-even">Risk<span class="colon">:</span></dt>
+<dd class="field-even"><p>High</p>
+</dd>
+</dl>
+<p>The SDK stores the pointer passed to <code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_key_set()</span></code> and reads the key
+from the application buffer on every derivation. A flash dump, an open debug
+port or a memory disclosure bug in the application exposes it. With the key the
+attacker computes the 128 EIDs of the device, decrypts every recorded payload
+and produces valid advertisements for any counter value.</p>
+<p>Mitigations:</p>
+<ul class="simple">
+<li><p>Use <code class="docutils literal notranslate"><span class="pre">CONFIG_HUBBLE_NETWORK_CRYPTO_PSA_USE_KEY_ID</span></code> and provision the key into
+secure storage (TF-M ITS, KMU). The SDK then handles a key id only.</p></li>
+<li><p>Enable readout protection and lock the debug port in production.</p></li>
+<li><p>Derived keys and intermediate buffers are wiped with
+<code class="docutils literal notranslate"><span class="pre">hubble_crypto_zeroize()</span></code> after use.</p></li>
+</ul>
+<p>Residual risk: without key-id support the key is in application memory for the
+lifetime of the device. Side-channel and fault resistance depend on the crypto
+provider and the hardware. A leaked key cannot be rotated from the device; the
+device has to be provisioned again.</p>
+</section>
+<section id="tm-up-02-counter-restart-at-reboot">
+<h3>TM-UP-02: Counter restart at reboot<a class="headerlink" href="#tm-up-02-counter-restart-at-reboot" title="Link to this heading"></a></h3>
+<dl class="field-list simple">
+<dt class="field-odd">Adversary<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Physical attacker, passive observer</p>
+</dd>
+<dt class="field-even">Risk<span class="colon">:</span></dt>
+<dd class="field-even"><p>High</p>
+</dd>
+</dl>
+<p>Uptime restarts at zero on every boot, and so does the default sequence number.
+An application that calls <code class="docutils literal notranslate"><span class="pre">hubble_init(0,</span> <span class="pre">key)</span></code> on every boot starts each
+time at counter 0, sequence number 0:</p>
+<ul class="simple">
+<li><p>The device shows the same EID after every reboot. A device that reboots at
+least once a day never leaves the first EID of its pool.</p></li>
+<li><p>The (time counter, sequence number) pairs of the previous boot are used
+again. Key and nonce are the same, so the AES-CTR keystream is the same. The
+XOR of two ciphertexts is the XOR of the two plaintexts, and a known or
+guessable payload reveals the other one. Equal payloads give equal ciphertext
+and tag.</p></li>
+</ul>
+<p>A reboot needs no attacker: a brownout, a watchdog reset or a battery swap is
+enough. An attacker who can cut power holds the device at counter 0 for as long
+as they want.</p>
+<p>Mitigations, all in the application:</p>
+<ul class="simple">
+<li><p>Persist the time counter (read it with <code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_counter_get()</span></code>) when it
+changes, one write a day, and pass the stored value to <code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_init()</span></code>
+on boot.</p></li>
+<li><p>Persist the sequence number as well:
+<code class="docutils literal notranslate"><span class="pre">CONFIG_HUBBLE_NETWORK_SEQUENCE_NONCE_CUSTOM</span></code> with a
+<code class="docutils literal notranslate"><span class="pre">hubble_sequence_counter_get()</span></code> backed by storage. Resuming the counter
+alone still restarts the sequence number inside the current counter value.
+To limit flash wear, persist the start of a block of values and skip to the
+next block on boot.</p></li>
+</ul>
+<p>Residual risk: with the documented <code class="docutils literal notranslate"><span class="pre">hubble_init(0,</span> <span class="pre">key)</span></code> and the default
+sequence number, neither payload confidentiality nor EID rotation survives a
+reboot. Time spent powered off is not counted, which is harmless here because
+the counter has no wall-clock meaning.</p>
+</section>
+<section id="tm-up-03-key-and-nonce-reuse-across-pool-cycles">
+<h3>TM-UP-03: Key and nonce reuse across pool cycles<a class="headerlink" href="#tm-up-03-key-and-nonce-reuse-across-pool-cycles" title="Link to this heading"></a></h3>
+<dl class="field-list simple">
+<dt class="field-odd">Adversary<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Passive observer</p>
+</dd>
+<dt class="field-even">Risk<span class="colon">:</span></dt>
+<dd class="field-even"><p>High</p>
+</dd>
+</dl>
+<p>The counter wraps at 128. After 128 days of uptime the device is back on a
+counter value it has used, and the nonce check starts fresh on every counter
+change, so each sequence number is accepted again. A device that persists both
+counters as described in TM-UP-02 still comes back to (time counter, sequence
+number) pairs it has used.</p>
+<p>How soon depends on the advertising rate, because the sequence number keeps
+counting across rotations. With <em>N</em> advertisements per rotation period, the
+sequence numbers used on a given counter value move by <code class="docutils literal notranslate"><span class="pre">(128</span> <span class="pre">*</span> <span class="pre">N)</span> <span class="pre">%</span> <span class="pre">1024</span></code>
+from one cycle to the next. That shift is a multiple of 128, so the device is
+back on the same sequence numbers after at most eight cycles (1024 days of
+uptime):</p>
+<ul class="simple">
+<li><p><em>N</em> a multiple of 8, for example 96: the shift is 0 and every pair repeats
+after one cycle.</p></li>
+<li><p><em>N</em> = 100: the shift is 512 and the pairs repeat after two cycles.</p></li>
+<li><p><em>N</em> odd, for example 101: the pairs repeat after eight cycles.</p></li>
+</ul>
+<p>With more than 128 advertisements per period the windows of different cycles
+can overlap, and part of the pairs repeat before the windows line up. Above
+512 per period two windows always overlap, so pairs repeat after one cycle
+whatever the value of <em>N</em>: at least <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">N</span> <span class="pre">-</span> <span class="pre">1024</span></code> of them, which is 1022
+out of 1023 for <em>N</em> = 1023. At a rate that is not constant the pattern is
+irregular; a counter value has 1024 sequence numbers and reuse is certain once
+they are used up.</p>
+<p>An observer who records advertisements for that long obtains pairs of
+ciphertexts under the same keystream, with the result described in TM-UP-02.
+No plaintext knowledge and no access to the device are needed, so IND-COA is
+lost by recording alone.</p>
+<p>Mitigations: none in the SDK. The pool size is fixed.</p>
+<p>Residual risk: by design. Against an observer who records the traffic, payload
+confidentiality in this mode holds until the first pair recurs: one pool cycle
+in the worst case and eight in the best, at a constant rate. It is unaffected
+for a device that sends no payload, or a payload that is the same every time a
+pair recurs. Use the Unix time counter source when changing payloads must stay
+confidential for longer.</p>
+</section>
+<section id="tm-up-04-long-term-tracking-through-the-eid-pool">
+<h3>TM-UP-04: Long-term tracking through the EID pool<a class="headerlink" href="#tm-up-04-long-term-tracking-through-the-eid-pool" title="Link to this heading"></a></h3>
+<dl class="field-list simple">
+<dt class="field-odd">Adversary<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Passive observer</p>
+</dd>
+<dt class="field-even">Risk<span class="colon">:</span></dt>
+<dd class="field-even"><p>High</p>
+</dd>
+</dl>
+<p>A device has 128 EIDs and cycles through them in order. An observer who has
+seen one EID recognizes the device when that EID returns 128 days later. An
+observer who has followed the device across rotations (TM-UP-08) and collected
+the pool recognizes it on any day, anywhere, for the life of the key. With
+TM-UP-02 the collection is much faster, since a rebooting device keeps showing
+the same few EIDs.</p>
+<p>Mitigations: none in the SDK. Persisting the counter (TM-UP-02) restores the
+full 128-day cycle.</p>
+<p>Residual risk: by design. This mode does not provide long-term unlinkability.
+Use the Unix time counter source when it is required.</p>
+</section>
+<section id="tm-up-05-replay-without-time-limit">
+<h3>TM-UP-05: Replay without time limit<a class="headerlink" href="#tm-up-05-replay-without-time-limit" title="Link to this heading"></a></h3>
+<dl class="field-list simple">
+<dt class="field-odd">Adversary<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Active radio attacker</p>
+</dd>
+<dt class="field-even">Risk<span class="colon">:</span></dt>
+<dd class="field-even"><p>High</p>
+</dd>
+</dl>
+<p>An advertisement is a broadcast with no receiver challenge, and in this mode
+nothing in it is tied to wall-clock time. The backend cannot know from the
+packet which counter value the device is on today, so a recording made months
+ago resolves to the same device as a fresh advertisement. An attacker
+rebroadcasts it near any gateway, live (relay) or at any later time (replay),
+and that gateway reports the device there.</p>
+<p>Mitigations: none on the device. Detection belongs to the backend, which can
+track the last counter position and sequence number seen per device, receive
+times and gateway positions. Reboots without persisted counters (TM-UP-02)
+make legitimate traffic look like replay and weaken that detection.</p>
+<p>Residual risk: a replayed advertisement is byte-identical to the original. A
+sighting proves that some radio transmitted an advertisement of this device
+near the gateway; it proves neither that the device was there nor when.</p>
+</section>
+<section id="tm-up-06-tampering-with-the-stored-counter">
+<h3>TM-UP-06: Tampering with the stored counter<a class="headerlink" href="#tm-up-06-tampering-with-the-stored-counter" title="Link to this heading"></a></h3>
+<dl class="field-list simple">
+<dt class="field-odd">Adversary<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Physical attacker</p>
+</dd>
+<dt class="field-even">Risk<span class="colon">:</span></dt>
+<dd class="field-even"><p>Medium</p>
+</dd>
+</dl>
+<p>A device that persists its counters (TM-UP-02) trusts that storage. Rewriting
+it, restoring an old flash image or corrupting it during a write moves the
+device to a counter position of the attacker’s choice or back to zero, which
+leads to TM-UP-02 and TM-UP-03.</p>
+<p>Mitigations:</p>
+<ul class="simple">
+<li><p>Keep the counters in storage with integrity protection (for example PSA
+Protected Storage or ITS) and write them atomically.</p></li>
+<li><p>On a failed read, do not fall back to 0 silently. Advance past any value that
+may have been used.</p></li>
+</ul>
+<p>Residual risk: an attacker with write access to internal flash usually has the
+key as well (TM-UP-01).</p>
+</section>
+<section id="tm-up-07-tracking-within-a-rotation-period">
+<h3>TM-UP-07: Tracking within a rotation period<a class="headerlink" href="#tm-up-07-tracking-within-a-rotation-period" title="Link to this heading"></a></h3>
+<dl class="field-list simple">
+<dt class="field-odd">Adversary<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Passive observer</p>
+</dd>
+<dt class="field-even">Risk<span class="colon">:</span></dt>
+<dd class="field-even"><p>Medium</p>
+</dd>
+</dl>
+<p>The EID is constant for 24 hours and sent in clear. An observer with receivers
+in several places follows one device for that period without any key.</p>
+<p>Mitigations: none in the SDK. The rotation period is fixed at 86400 seconds.</p>
+<p>Residual risk: accepted by design.</p>
+</section>
+<section id="tm-up-08-linking-across-rotations">
+<h3>TM-UP-08: Linking across rotations<a class="headerlink" href="#tm-up-08-linking-across-rotations" title="Link to this heading"></a></h3>
+<dl class="field-list simple">
+<dt class="field-odd">Adversary<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Passive observer</p>
+</dd>
+<dt class="field-even">Risk<span class="colon">:</span></dt>
+<dd class="field-even"><p>Medium</p>
+</dd>
+</dl>
+<p>Several observable properties connect the EID before a rotation to the one
+after it:</p>
+<ul class="simple">
+<li><p>The rotation instant is boot time plus a multiple of 24 hours. Devices do not
+rotate together, so an observer in range sees one EID stop and one new EID
+start at the same moment and place.</p></li>
+<li><p>The sequence number keeps counting across the rotation.</p></li>
+<li><p>A BLE advertising address that does not change with the EID links both
+periods.</p></li>
+<li><p>Payload length, advertising interval, transmit power and other AD structures
+in the same advertisement are stable fingerprints.</p></li>
+</ul>
+<p>Mitigations:</p>
+<ul class="simple">
+<li><p>Use a non-resolvable private address and change it at the same moment as the
+EID. <code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_ble_advertise_expiration_get()</span></code> gives the time to the next
+rotation.</p></li>
+<li><p>Keep the payload length constant and avoid device-specific data in other AD
+structures.</p></li>
+</ul>
+<p>Residual risk: an observer who is in range at the rotation instant links the
+two EIDs regardless. Rotation in this mode protects against observers who see
+the device at separate times, within the limits of TM-UP-04.</p>
+</section>
+<section id="tm-up-09-forgery-and-tampering-on-the-air">
+<h3>TM-UP-09: Forgery and tampering on the air<a class="headerlink" href="#tm-up-09-forgery-and-tampering-on-the-air" title="Link to this heading"></a></h3>
+<dl class="field-list simple">
+<dt class="field-odd">Adversary<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Active radio attacker</p>
+</dd>
+<dt class="field-even">Risk<span class="colon">:</span></dt>
+<dd class="field-even"><p>Low</p>
+</dd>
+</dl>
+<p>Without the key, a forged or modified advertisement passes the tag check with
+probability 2<sup>-32</sup> per attempt. AES-CTR ciphertext is malleable, but any
+change to the ciphertext, the sequence number or the EID changes the expected
+tag. The protocol version bits are outside the tag; changing them makes the
+backend reject or misparse a relayed copy, which is a denial of service on that
+copy only.</p>
+<p>Mitigations: the 32-bit tag. A longer tag would take bytes from the customer
+payload, since the legacy advertisement is limited to 31 bytes.</p>
+<p>Residual risk: gateways forward any advertisement that carries the Hubble
+service UUID, so the number of attempts is bounded only by what the backend
+rate-limits. A target EID stays valid for the life of the key, so guessing
+against it has no deadline. With TM-UP-02 or TM-UP-03 an attacker who knows one
+plaintext can read other payloads under the same pair, but still cannot compute
+a tag for a new ciphertext.</p>
+</section>
+<section id="tm-up-10-sequence-number-exhaustion">
+<h3>TM-UP-10: Sequence number exhaustion<a class="headerlink" href="#tm-up-10-sequence-number-exhaustion" title="Link to this heading"></a></h3>
+<dl class="field-list simple">
+<dt class="field-odd">Adversary<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Any party that can trigger advertisement regeneration</p>
+</dd>
+<dt class="field-even">Risk<span class="colon">:</span></dt>
+<dd class="field-even"><p>Low</p>
+</dd>
+</dl>
+<p>With the nonce check enabled a rotation period has at most 1024 distinct
+advertisements, one every 84 seconds on average. After that
+<code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_ble_advertise_get()</span></code> returns <code class="docutils literal notranslate"><span class="pre">-EPERM</span></code> until the next rotation.
+If an external event (button, sensor, connection) makes the application build a
+new advertisement, whoever controls the event can use up the budget.</p>
+<p>Mitigations: rate-limit regeneration in the application and keep the last
+advertisement on the air when the call fails.</p>
+<p>Residual risk: none beyond the 1024 per period limit.</p>
+</section>
+<section id="tm-up-11-jamming-and-flooding">
+<h3>TM-UP-11: Jamming and flooding<a class="headerlink" href="#tm-up-11-jamming-and-flooding" title="Link to this heading"></a></h3>
+<dl class="field-list simple">
+<dt class="field-odd">Adversary<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Active radio attacker</p>
+</dd>
+<dt class="field-even">Risk<span class="colon">:</span></dt>
+<dd class="field-even"><p>Medium</p>
+</dd>
+</dl>
+<p>Noise on the three BLE advertising channels keeps gateways from hearing the
+device. Advertisements with the Hubble service UUID and random content cost the
+gateway and the backend work. Each device occupies 128 EIDs at all times, so a
+random 32-bit EID matches a real one 128 times more often than with one EID per
+device, before the tag check rejects it.</p>
+<p>Mitigations: none on the device.</p>
+<p>Residual risk: availability on an open radio band cannot be guaranteed.</p>
+</section>
+<section id="tm-up-12-unsafe-configuration">
+<h3>TM-UP-12: Unsafe configuration<a class="headerlink" href="#tm-up-12-unsafe-configuration" title="Link to this heading"></a></h3>
+<dl class="field-list simple">
+<dt class="field-odd">Adversary<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None; integrator error that the other adversaries exploit</p>
+</dd>
+<dt class="field-even">Risk<span class="colon">:</span></dt>
+<dd class="field-even"><p>Medium</p>
+</dd>
+</dl>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CONFIG_HUBBLE_NETWORK_SECURITY_ENFORCE_NONCE_CHECK=n</span></code> removes the check
+against pair reuse within a counter value.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">hubble_sequence_counter_get()</span></code> override that repeats values, or goes
+back after a reboot, causes TM-UP-02.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">hubble_uptime_get()</span></code> override (<code class="docutils literal notranslate"><span class="pre">CONFIG_HUBBLE_UPTIME_CUSTOM</span></code>) that is
+not monotonic moves the counter backward. The nonce check treats every
+counter change in this mode as a step forward.</p></li>
+<li><p>A master key shared between devices makes them indistinguishable and turns
+one extraction (TM-UP-01) into a fleet compromise.</p></li>
+<li><p>A key buffer on the stack or in freed memory leaves the SDK reading
+arbitrary data as the key.</p></li>
+</ul>
+<p>Mitigations: keep the defaults in production builds and review every override
+against the properties listed in <a class="reference internal" href="#system-overview">System Overview</a>.</p>
+</section>
+</section>
+<section id="comparison-with-unix-time">
+<h2>Comparison with Unix Time<a class="headerlink" href="#comparison-with-unix-time" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 33.0%" />
+<col style="width: 33.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Property</p></th>
+<th class="head"><p>Unix time</p></th>
+<th class="head"><p>Device uptime</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>External dependency</p></td>
+<td><p>Authenticated time source</p></td>
+<td><p>None</p></td>
+</tr>
+<tr class="row-odd"><td><p>EIDs per device</p></td>
+<td><p>One per day, never repeated</p></td>
+<td><p>128, repeated every 128 days of uptime</p></td>
+</tr>
+<tr class="row-even"><td><p>Key and nonce reuse</p></td>
+<td><p>After a reboot or a backward time step, within the same day</p></td>
+<td><p>After a reboot, and within one to eight pool cycles</p></td>
+</tr>
+<tr class="row-odd"><td><p>Replay window given by the packet</p></td>
+<td><p>The day of the time counter</p></td>
+<td><p>Unlimited</p></td>
+</tr>
+<tr class="row-even"><td><p>Rotation instant</p></td>
+<td><p>00:00 UTC, fleet-wide</p></td>
+<td><p>Per device, relative to boot</p></td>
+</tr>
+<tr class="row-odd"><td><p>Main attack surface added</p></td>
+<td><p>Time source</p></td>
+<td><p>Power cycling and counter storage</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="integrator-checklist">
+<h2>Integrator Checklist<a class="headerlink" href="#integrator-checklist" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Store the key behind a PSA key id where the platform supports it; lock debug
+access and enable readout protection.</p></li>
+<li><p>One key per device.</p></li>
+<li><p>Persist the time counter and the sequence number in integrity-protected
+storage; do not call <code class="docutils literal notranslate"><span class="pre">hubble_init(0,</span> <span class="pre">key)</span></code> on every boot in production.</p></li>
+<li><p>Send no payload, or accept that changing payloads are confidential for one
+to eight pool cycles, depending on the advertising rate.</p></li>
+<li><p>Do not rely on this mode for long-term unlinkability.</p></li>
+<li><p>Rotate the BLE address together with the EID and keep the payload length
+constant.</p></li>
+<li><p>Keep the nonce check enabled.</p></li>
+<li><p>Do not treat a sighting as proof of presence or of time without backend-side
+replay detection.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="threat-model-terrestrial-unix-time.html" class="btn btn-neutral float-left" title="Threat Model: Terrestrial Network, Unix Time" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="vulnerability-process.html" class="btn btn-neutral float-right" title="Hubble Network Security Vulnerability Handling" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+<p>
+  &#169; Copyright 2025-2026, Hubble Network, Inc.</p>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
