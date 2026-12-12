@@ -359,6 +359,60 @@ Supporting New Boards
 See :ref:`board_support` for integration paths, required APIs, SoC-specific
 guidance, and the board support checklist.
 
+.. _hubble_satellite_integrator_checklist:
+
+Integrator Checklist
+********************
+
+Validate a new product or board in the stages below, in order. Each stage
+isolates one part of the transmit path, so a failure points at the radio, the
+packet path, or the over-the-air link instead of at the whole system. Do not move
+to the next stage until the current one passes.
+
+The conducted stage connects the device RF output to a software-defined radio
+(SDR) by cable. Place an attenuator between the device and the SDR so the
+signal stays within the SDR's maximum input level, and account for its loss
+and the cable loss when reading power levels.
+
+1. **Conducted, continuous satellite packets**
+
+   Connect the device directly to the SDR and transmit satellite packets
+   continuously, spaced 10 seconds apart. The ``sat-continuous`` samples do
+   this with their default interval.
+
+   Capture and decode the packets with `sdr-docker`_.
+
+   Expected result:
+
+   * Every frame falls within the band.
+   * Frames hop across channels as expected.
+   * The packet sequence number increments from one packet to the next.
+   * 100% of packets decoded.
+   * Power in the SDR packet view is at the level expected for the board,
+     after attenuator and cable losses.
+
+2. **Direct to satellite, continuous packets**
+
+   Disconnect the SDR and transmit to the satellites over the air, with packets
+   spaced 10 seconds apart. Place the device outdoors with a clear,
+   unobstructed line of sight to the sky so satellites in view are not blocked
+   by buildings, terrain or the device enclosure.
+
+   Expected result: packets from the device are received through the Hubble
+   network.
+
+3. **Direct to satellite, pass prediction**
+
+   Run the application with pass prediction (see `Dual Stack with Pass
+   Prediction`_) and send with ``HUBBLE_SAT_RELIABILITY_HIGH`` during each
+   predicted pass. This checks the time, location and orbital parameter provisioning on
+   top of the radio path validated in the previous stages.
+
+   Expected result: packets are received through the Hubble network during
+   the predicted passes.
+
+.. _sdr-docker: https://github.com/HubbleNetwork/sdr-docker
+
 Configuration Notes
 *******************
 
