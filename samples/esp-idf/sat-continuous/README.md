@@ -9,7 +9,7 @@ continuously transmit packets to satellite.
 - A [Hubble API token](https://hubble.com/docs/api-specification/hubble-platform-api#generate-an-api-key),
   (optional), for testing with [pyhubblenetwork](https://hubble.com/docs/guides/cli) commands.
 - [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/index.html).
-- ESP32-C6 or ESP32-S31 hardware.
+- ESP32-C6, ESP32-S3 or ESP32-S31 hardware.
 - A computer that meets the
   [pyhubblenetwork requirements](https://hubble.com/docs/guides/cli#requirements).
 - [pyhubblenetwork](https://hubble.com/docs/guides/cli) (optional), for testing.
