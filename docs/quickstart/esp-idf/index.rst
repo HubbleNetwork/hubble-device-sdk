@@ -23,7 +23,7 @@ Prerequisites
   installed and exported in the current shell (e.g. ``source ~/esp/esp-idf/export.sh``).
 - A supported ESP32 target. The BLE Network module works on any ESP32 chip
   with a Bluetooth® Low Energy controller supported by ESP-IDF. The Satellite
-  Network module currently targets the **ESP32-C6** and **ESP32-S31**.
+  Network module currently targets the **ESP32-C6**, **ESP32-S3** and **ESP32-S31**.
 - Device ``key`` (generated when you register a new device to your organization
   through the Hubble Cloud API).
 
@@ -137,6 +137,10 @@ Satellite Network application:
      - `libphy_C6_20260317_c83212e.zip <https://dl.espressif.com/AE/libphy_C6_20260317_c83212e%20(2).zip>`_
      - ESP-IDF < v6.1
      - ``esp32c6``
+   * - ESP32-S3
+     - `libphy_S3_20260728_6bfc7ce.zip <https://dl.espressif.com/AE/libphy_S3_20260728_6bfc7ce.zip>`_
+     - All ESP-IDF
+     - ``esp32s3``
    * - ESP32-S31
      - `libphy_S31_20260728_e963440.zip <https://dl.espressif.com/AE/libphy_S31_20260728_e963440.zip>`_
      - All ESP-IDF

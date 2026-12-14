@@ -33,6 +33,9 @@ Supported Devices
    * - ESP32-C6
      - ``esp32c6``
      - RISC-V, 20 dBm integrated PA
+   * - ESP32-S3
+     - ``esp32s3``
+     - Dual-core Xtensa LX7, 20 dBm integrated PA
    * - ESP32-S31
      - ``esp32s31``
      - Dual-core RISC-V, 20 dBm integrated PA
@@ -105,6 +108,10 @@ swap in the Early Access (EA) blob from Espressif before building:
      - `libphy_C6_20260317_c83212e.zip`_
      - ESP-IDF < v6.1
      - ``esp32c6``
+   * - ESP32-S3
+     - `libphy_S3_20260728_6bfc7ce.zip`_
+     - All ESP-IDF
+     - ``esp32s3``
    * - ESP32-S31
      - `libphy_S31_20260728_e963440.zip`_
      - All ESP-IDF
@@ -446,4 +453,5 @@ Further Reading
 .. _Espressif's IoT Development Framework: https://docs.espressif.com/projects/esp-idf/en/latest/esp32c6/index.html
 .. _ESP-IDF Getting Started guide: https://docs.espressif.com/projects/esp-idf/en/latest/esp32c6/get-started/index.html
 .. _libphy_C6_20260317_c83212e.zip: https://dl.espressif.com/AE/libphy_C6_20260317_c83212e%20(2).zip
+.. _libphy_S3_20260728_6bfc7ce.zip: https://dl.espressif.com/AE/libphy_S3_20260728_6bfc7ce.zip
 .. _libphy_S31_20260728_e963440.zip: https://dl.espressif.com/AE/libphy_S31_20260728_e963440.zip

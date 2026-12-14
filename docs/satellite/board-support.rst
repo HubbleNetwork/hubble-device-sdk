@@ -170,9 +170,9 @@ Espressif ESP32 on ESP-IDF
 ==========================
 
 The ESP-IDF satellite component currently selects board support when
-``IDF_TARGET`` is ``esp32c6`` or ``esp32s31``. The implementation lives in
-``port/esp-idf/hubblenetwork-sdk/boards/espressif/radio.c`` and implements the
-same ``hubble_sat_board_*`` API used by the FreeRTOS satellite port.
+``IDF_TARGET`` is ``esp32c6``, ``esp32s3`` or ``esp32s31``. The implementation
+lives in ``port/esp-idf/hubblenetwork-sdk/boards/espressif/radio.c`` and
+implements the same ``hubble_sat_board_*`` API used by the FreeRTOS satellite port.
 
 To support another ESP-IDF target that is close to an existing one, add its
 ``CONFIG_IDF_TARGET_*`` radio parameters to ``esp_sat_radio_config.h``. If the
