@@ -26,6 +26,11 @@ Platform and Board Support
   already do. Applications that use it get ``-EPERM`` from the packet APIs
   instead of a repeated nonce when a time counter period runs out of
   sequence numbers.
+- **Espressif**: satellite support for **ESP32-S3** and **ESP32-S31**. Each
+  SoC needs its own Espressif PHY library; see :ref:`esp_idf_sat_phy_blob`
+  for the download links.
+- **Espressif**: the ESP32-C6 satellite channel frequencies now use the same
+  synthesizer grid as the ESP32-S3 and ESP32-S31.
 
 Samples
 =======
