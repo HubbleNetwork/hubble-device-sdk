@@ -8,7 +8,7 @@ This sample demonstrates how to run **BLE and the Hubble Satellite Network** on 
 - A [Hubble API token](https://hubble.com/docs/api-specification/hubble-platform-api#generate-an-api-key),
   for `dual-stack-companion.py` and [pyhubblenetwork](https://hubble.com/docs/guides/cli) commands.
 - [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/index.html).
-- ESP32-C6 or ESP32-S31 hardware.
+- ESP32-C6, ESP32-S3 or ESP32-S31 hardware.
 - A computer with Bluetooth LE and internet access that meets the
   [pyhubblenetwork requirements](https://hubble.com/docs/guides/cli#requirements).
 - [pyhubblenetwork](https://hubble.com/docs/guides/cli) (optional), for testing.

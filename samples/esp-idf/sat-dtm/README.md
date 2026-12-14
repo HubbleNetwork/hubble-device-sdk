@@ -5,7 +5,7 @@ This sample puts an ESP32 in DTM for satellite RF testing.
 ## Requirements
 
 - [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/index.html).
-- ESP32-C6 or ESP32-S31 hardware.
+- ESP32-C6, ESP32-S3 or ESP32-S31 hardware.
 - A serial terminal program (e.g., `minicom`, `screen`, PuTTY) or `idf.py monitor`.
 - Satellite PHY Blob (requirement depends on SoC and ESP-IDF version - see
   [here](../../../docs/integration_guides/esp-idf/index.rst#fetch-the-satellite-phy-blob)).
