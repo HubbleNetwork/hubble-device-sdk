@@ -457,6 +457,11 @@ option is available on every port.</p>
 <h3>Platform and Board Support<a class="headerlink" href="#platform-and-board-support" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>Zephyr</strong>: bumped to Zephyr 4.5.0.</p></li>
+<li><p><strong>FreeRTOS</strong>: the reference configuration <code class="docutils literal notranslate"><span class="pre">port/freertos/config.h</span></code> enables
+<code class="docutils literal notranslate"><span class="pre">CONFIG_HUBBLE_NETWORK_SECURITY_ENFORCE_NONCE_CHECK</span></code>, as the other ports
+already do. Applications that use it get <code class="docutils literal notranslate"><span class="pre">-EPERM</span></code> from the packet APIs
+instead of a repeated nonce when a time counter period runs out of
+sequence numbers.</p></li>
 </ul>
 </section>
 <section id="samples">
