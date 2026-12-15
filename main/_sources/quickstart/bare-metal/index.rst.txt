@@ -91,6 +91,8 @@ pointer. In device uptime mode the value it returns is the wrapped pool counter
 in the range ``0`` to ``127``. That is exactly the form :c:func:`hubble_init`
 expects as its initial counter, so saving it and passing it back on the next
 boot restores counter continuity across the reboot.
+See :ref:`hubble_counter_persistence` for when to save the counter and for the
+limits of device uptime mode.
 
 .. code-block:: c
 
@@ -488,50 +490,42 @@ hubble_sequence_counter_get
 
    uint16_t hubble_sequence_counter_get(void);
 
-Optional function returns a 10-bit sequence counter (0–1023) used for key
-rotation, nonce generation, and BLE address derivation. The counter should
-increment with each BLE advertisement and wrap from 1023 back to 0.
+Optional function that returns a 10-bit sequence counter (0–1023) used for key
+rotation, nonce generation, and BLE address derivation. The counter advances
+with each BLE advertisement and satellite packet.
 
 **Default Behavior**
 
 If you do not define ``CONFIG_HUBBLE_NETWORK_SEQUENCE_NONCE_CUSTOM``, the SDK
-provides a default implementation that maintains a simple incrementing counter
-in RAM. This is suitable for most bare metal applications.
+provides a default implementation that keeps an incrementing counter in RAM
+and wraps from 1023 back to 0. The counter restarts at 0 after every reset. A
+device that resets within an EID rotation period therefore repeats sequence
+values it already used with the same time counter, and with them the
+encryption nonces. The nonce reuse check cannot detect this, because its state
+is in RAM as well.
 
 **When to Implement Custom**
 
-Using ``hubble_sequence_counter_get`` is optional. Implement this function if
-you need:
+Implement this function to:
 
-- Persistence across device resets (requires non-volatile storage)
-- Synchronization with external systems
-- Custom counter management logic
+- Persist the counter across device resets (recommended, requires
+  non-volatile storage)
+- Synchronize the counter with external systems
+- Apply custom counter management logic
 
-**Example: Custom Implementation with Non-Volatile Storage (NVS)**
+**Persisting the Counter**
 
-.. code-block:: c
+Define ``CONFIG_HUBBLE_NETWORK_SEQUENCE_NONCE_CUSTOM`` and implement
+``hubble_sequence_counter_get()`` on top of your non-volatile storage. After a
+reset it must not return a value it already returned with the same time
+counter. :ref:`hubble_counter_persistence` describes what to store and gives an
+implementation that reserves values in blocks, so that flash writes stay rare.
 
-   #define CONFIG_HUBBLE_NETWORK_SEQUENCE_NONCE_CUSTOM
+.. note::
 
-   uint16_t hubble_sequence_counter_get(void)
-   {
-       static uint16_t counter = 0;
-       static bool initialized = false;
-
-       if (!initialized) {
-           /* Load from non-volatile storage on first call */
-           counter = your_nvs_read_u16("hubble_seq");
-           initialized = true;
-       }
-
-       uint16_t current = counter;
-       counter = (counter + 1) & HUBBLE_BLE_MAX_SEQ_COUNTER;  /* 0x3FF = 1023 */
-
-       /* Persist periodically or on significant changes */
-       your_nvs_write_u16("hubble_seq", counter);
-
-       return current;
-   }
+   Writing the counter to flash on every call wears the flash out, and writing
+   it only now and then repeats, after a reset, the values handed out since the
+   last write. Reserve values in blocks as the guide shows.
 
 
 Cryptographic Abstraction

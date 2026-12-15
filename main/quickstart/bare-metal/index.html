@@ -527,7 +527,9 @@ a status code (<code class="docutils literal notranslate"><span class="pre">0</s
 pointer. In device uptime mode the value it returns is the wrapped pool counter
 in the range <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">127</span></code>. That is exactly the form <code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_init()</span></code>
 expects as its initial counter, so saving it and passing it back on the next
-boot restores counter continuity across the reboot.</p>
+boot restores counter continuity across the reboot.
+See <a class="reference internal" href="../../best-practices/counter-persistence.html#hubble-counter-persistence"><span class="std std-ref">Persisting Counters Across Reboots</span></a> for when to save the counter and for the
+limits of device uptime mode.</p>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* Device uptime mode — start at counter epoch 0 */</span>
 <span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hubble_init</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">master_key</span><span class="p">);</span>
 
@@ -882,44 +884,36 @@ hopping sequence.</p></li>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">uint16_t</span><span class="w"> </span><span class="nf">hubble_sequence_counter_get</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
 </pre></div>
 </div>
-<p>Optional function returns a 10-bit sequence counter (0–1023) used for key
-rotation, nonce generation, and BLE address derivation. The counter should
-increment with each BLE advertisement and wrap from 1023 back to 0.</p>
+<p>Optional function that returns a 10-bit sequence counter (0–1023) used for key
+rotation, nonce generation, and BLE address derivation. The counter advances
+with each BLE advertisement and satellite packet.</p>
 <p><strong>Default Behavior</strong></p>
 <p>If you do not define <code class="docutils literal notranslate"><span class="pre">CONFIG_HUBBLE_NETWORK_SEQUENCE_NONCE_CUSTOM</span></code>, the SDK
-provides a default implementation that maintains a simple incrementing counter
-in RAM. This is suitable for most bare metal applications.</p>
+provides a default implementation that keeps an incrementing counter in RAM
+and wraps from 1023 back to 0. The counter restarts at 0 after every reset. A
+device that resets within an EID rotation period therefore repeats sequence
+values it already used with the same time counter, and with them the
+encryption nonces. The nonce reuse check cannot detect this, because its state
+is in RAM as well.</p>
 <p><strong>When to Implement Custom</strong></p>
-<p>Using <code class="docutils literal notranslate"><span class="pre">hubble_sequence_counter_get</span></code> is optional. Implement this function if
-you need:</p>
+<p>Implement this function to:</p>
 <ul class="simple">
-<li><p>Persistence across device resets (requires non-volatile storage)</p></li>
-<li><p>Synchronization with external systems</p></li>
-<li><p>Custom counter management logic</p></li>
+<li><p>Persist the counter across device resets (recommended, requires
+non-volatile storage)</p></li>
+<li><p>Synchronize the counter with external systems</p></li>
+<li><p>Apply custom counter management logic</p></li>
 </ul>
-<p><strong>Example: Custom Implementation with Non-Volatile Storage (NVS)</strong></p>
-<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#define CONFIG_HUBBLE_NETWORK_SEQUENCE_NONCE_CUSTOM</span>
-
-<span class="kt">uint16_t</span><span class="w"> </span><span class="nf">hubble_sequence_counter_get</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
-<span class="p">{</span>
-<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">initialized</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
-
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">initialized</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="cm">/* Load from non-volatile storage on first call */</span>
-<span class="w">        </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">your_nvs_read_u16</span><span class="p">(</span><span class="s">"hubble_seq"</span><span class="p">);</span>
-<span class="w">        </span><span class="n">initialized</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
-<span class="w">    </span><span class="p">}</span>
-
-<span class="w">    </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">counter</span><span class="p">;</span>
-<span class="w">    </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">counter</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">HUBBLE_BLE_MAX_SEQ_COUNTER</span><span class="p">;</span><span class="w">  </span><span class="cm">/* 0x3FF = 1023 */</span>
-
-<span class="w">    </span><span class="cm">/* Persist periodically or on significant changes */</span>
-<span class="w">    </span><span class="n">your_nvs_write_u16</span><span class="p">(</span><span class="s">"hubble_seq"</span><span class="p">,</span><span class="w"> </span><span class="n">counter</span><span class="p">);</span>
-
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">current</span><span class="p">;</span>
-<span class="p">}</span>
-</pre></div>
+<p><strong>Persisting the Counter</strong></p>
+<p>Define <code class="docutils literal notranslate"><span class="pre">CONFIG_HUBBLE_NETWORK_SEQUENCE_NONCE_CUSTOM</span></code> and implement
+<code class="docutils literal notranslate"><span class="pre">hubble_sequence_counter_get()</span></code> on top of your non-volatile storage. After a
+reset it must not return a value it already returned with the same time
+counter. <a class="reference internal" href="../../best-practices/counter-persistence.html#hubble-counter-persistence"><span class="std std-ref">Persisting Counters Across Reboots</span></a> describes what to store and gives an
+implementation that reserves values in blocks, so that flash writes stay rare.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Writing the counter to flash on every call wears the flash out, and writing
+it only now and then repeats, after a reset, the values handed out since the
+last write. Reserve values in blocks as the guide shows.</p>
 </div>
 </section>
 </section>
