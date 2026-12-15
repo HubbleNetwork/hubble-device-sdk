@@ -949,30 +949,35 @@ The drift is estimated from the device’s Time Drift Rate (TDR), configured thr
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
 <dl class="cpp var">
-<dt class="sig sig-object cpp" id="_CPPv4N24hubble_sat_packet_frames4dataE">
-<span id="_CPPv3N24hubble_sat_packet_frames4dataE"></span><span id="_CPPv2N24hubble_sat_packet_frames4dataE"></span><span id="hubble_sat_packet_frames::data__uint8_tA"></span><span class="target" id="structhubble__sat__packet__frames_1ab3a3093df65a521075b392eba0b795ef"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">data</span></span></span><span class="p"><span class="pre">[</span></span><span class="n"><span class="pre">HUBBLE_PACKET_FRAME_PAYLOAD_MAX_SIZE</span></span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#_CPPv4N24hubble_sat_packet_frames4dataE" title="Link to this definition"></a><br /></dt>
-<dd><p>Encoded payload data for this frame. </p>
-</dd></dl>
-
-<dl class="cpp var">
-<dt class="sig sig-object cpp" id="_CPPv4N24hubble_sat_packet_frames7channelE">
-<span id="_CPPv3N24hubble_sat_packet_frames7channelE"></span><span id="_CPPv2N24hubble_sat_packet_frames7channelE"></span><span id="hubble_sat_packet_frames::channel__uint8_t"></span><span class="target" id="structhubble__sat__packet__frames_1a7d5bdd77101116b9591e58f17ee3acca"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">channel</span></span></span><a class="headerlink" href="#_CPPv4N24hubble_sat_packet_frames7channelE" title="Link to this definition"></a><br /></dt>
-<dd><p>Channel on which this frame should be transmitted. </p>
-</dd></dl>
-
-<dl class="cpp var">
-<dt class="sig sig-object cpp" id="_CPPv4N24hubble_sat_packet_frames5frameE">
-<span id="_CPPv3N24hubble_sat_packet_frames5frameE"></span><span id="_CPPv2N24hubble_sat_packet_frames5frameE"></span><span id="hubble_sat_packet_frames::frame__hubble_sat_packet_framesA"></span><span class="target" id="structhubble__sat__packet__frames_1a3a88207f0ff45289cb355d2084c566f9"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv424hubble_sat_packet_frames" title="hubble_sat_packet_frames"><span class="n"><span class="pre">hubble_sat_packet_frames</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">frame</span></span></span><span class="p"><span class="pre">[</span></span><span class="n"><span class="pre">HUBBLE_PACKET_FRAME_MAX_SIZE</span></span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#_CPPv4N24hubble_sat_packet_frames5frameE" title="Link to this definition"></a><br /></dt>
-<dd><p>Individual frames derived from a Hubble packet. </p>
-</dd></dl>
-
-<dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N24hubble_sat_packet_frames23total_number_of_symbolsE">
 <span id="_CPPv3N24hubble_sat_packet_frames23total_number_of_symbolsE"></span><span id="_CPPv2N24hubble_sat_packet_frames23total_number_of_symbolsE"></span><span id="hubble_sat_packet_frames::total_number_of_symbols__s"></span><span class="target" id="structhubble__sat__packet__frames_1a961dc4848ee16ea2c68e83adec9b5b2b"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">total_number_of_symbols</span></span></span><a class="headerlink" href="#_CPPv4N24hubble_sat_packet_frames23total_number_of_symbolsE" title="Link to this definition"></a><br /></dt>
 <dd><p>Total number of symbols used. The number of frame is (int)ceil(total_number_of_symbols / HUBBLE_PACKET_FRAME_PAYLOAD_MAX_SIZE). </p>
 </dd></dl>
 
 </div>
+<dl class="cpp struct">
+<dt class="sig sig-object cpp" id="_CPPv4N24hubble_sat_packet_frames23hubble_sat_packet_frameE">
+<span id="_CPPv3N24hubble_sat_packet_frames23hubble_sat_packet_frameE"></span><span id="_CPPv2N24hubble_sat_packet_frames23hubble_sat_packet_frameE"></span><span id="hubble_sat_packet_frames::hubble_sat_packet_frame"></span><span class="target" id="structhubble__sat__packet__frames_1_1hubble__sat__packet__frame"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">hubble_sat_packet_frame</span></span></span><a class="headerlink" href="#_CPPv4N24hubble_sat_packet_frames23hubble_sat_packet_frameE" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;packet.h&gt;</em></div>
+<p>Individual frames derived from a Hubble packet. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N24hubble_sat_packet_frames23hubble_sat_packet_frame4dataE">
+<span id="_CPPv3N24hubble_sat_packet_frames23hubble_sat_packet_frame4dataE"></span><span id="_CPPv2N24hubble_sat_packet_frames23hubble_sat_packet_frame4dataE"></span><span id="hubble_sat_packet_frames::hubble_sat_packet_frame::data__uint8_tA"></span><span class="target" id="structhubble__sat__packet__frames_1_1hubble__sat__packet__frame_1a146d2bed073800fdf6f7de5f91aca0b3"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">data</span></span></span><span class="p"><span class="pre">[</span></span><span class="n"><span class="pre">HUBBLE_PACKET_FRAME_PAYLOAD_MAX_SIZE</span></span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#_CPPv4N24hubble_sat_packet_frames23hubble_sat_packet_frame4dataE" title="Link to this definition"></a><br /></dt>
+<dd><p>Encoded payload data for this frame. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N24hubble_sat_packet_frames23hubble_sat_packet_frame7channelE">
+<span id="_CPPv3N24hubble_sat_packet_frames23hubble_sat_packet_frame7channelE"></span><span id="_CPPv2N24hubble_sat_packet_frames23hubble_sat_packet_frame7channelE"></span><span id="hubble_sat_packet_frames::hubble_sat_packet_frame::channel__uint8_t"></span><span class="target" id="structhubble__sat__packet__frames_1_1hubble__sat__packet__frame_1ac53df9779b062b9ad502af9b6948e4c8"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">channel</span></span></span><a class="headerlink" href="#_CPPv4N24hubble_sat_packet_frames23hubble_sat_packet_frame7channelE" title="Link to this definition"></a><br /></dt>
+<dd><p>Channel on which this frame should be transmitted. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
 </dd></dl>
 
 </dd></dl>
