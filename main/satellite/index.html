@@ -142,6 +142,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#radio-timing">Radio Timing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#reliability-and-clock-drift">Reliability and Clock Drift</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#supporting-new-boards">Supporting New Boards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#integrator-checklist">Integrator Checklist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#configuration-notes">Configuration Notes</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="reliability.html">Reliability and Power Consumption</a></li>
 <li class="toctree-l3"><a class="reference internal" href="clock-drift.html">Clock Drift Compensation</a></li>
@@ -757,6 +758,50 @@ to find the <code class="docutils literal notranslate"><span class="pre">CONFIG_
 <h2>Supporting New Boards<a class="headerlink" href="#supporting-new-boards" title="Link to this heading"></a></h2>
 <p>See <a class="reference internal" href="board-support.html#board-support"><span class="std std-ref">Supporting New Boards</span></a> for integration paths, required APIs, SoC-specific
 guidance, and the board support checklist.</p>
+</section>
+<section id="integrator-checklist">
+<span id="hubble-satellite-integrator-checklist"></span><h2>Integrator Checklist<a class="headerlink" href="#integrator-checklist" title="Link to this heading"></a></h2>
+<p>Validate a new product or board in the stages below, in order. Each stage
+isolates one part of the transmit path, so a failure points at the radio, the
+packet path, or the over-the-air link instead of at the whole system. Do not move
+to the next stage until the current one passes.</p>
+<p>The conducted stage connects the device RF output to a software-defined radio
+(SDR) by cable. Place an attenuator between the device and the SDR so the
+signal stays within the SDR’s maximum input level, and account for its loss
+and the cable loss when reading power levels.</p>
+<ol class="arabic">
+<li><p><strong>Conducted, continuous satellite packets</strong></p>
+<p>Connect the device directly to the SDR and transmit satellite packets
+continuously, spaced 10 seconds apart. The <code class="docutils literal notranslate"><span class="pre">sat-continuous</span></code> samples do
+this with their default interval.</p>
+<p>Capture and decode the packets with <a class="reference external" href="https://github.com/HubbleNetwork/sdr-docker">sdr-docker</a>.</p>
+<p>Expected result:</p>
+<ul class="simple">
+<li><p>Every frame falls within the band.</p></li>
+<li><p>Frames hop across channels as expected.</p></li>
+<li><p>The packet sequence number increments from one packet to the next.</p></li>
+<li><p>100% of packets decoded.</p></li>
+<li><p>Power in the SDR packet view is at the level expected for the board,
+after attenuator and cable losses.</p></li>
+</ul>
+</li>
+<li><p><strong>Direct to satellite, continuous packets</strong></p>
+<p>Disconnect the SDR and transmit to the satellites over the air, with packets
+spaced 10 seconds apart. Place the device outdoors with a clear,
+unobstructed line of sight to the sky so satellites in view are not blocked
+by buildings, terrain or the device enclosure.</p>
+<p>Expected result: packets from the device are received through the Hubble
+network.</p>
+</li>
+<li><p><strong>Direct to satellite, pass prediction</strong></p>
+<p>Run the application with pass prediction (see <a class="reference internal" href="#dual-stack-with-pass-prediction">Dual Stack with Pass
+Prediction</a>) and send with <code class="docutils literal notranslate"><span class="pre">HUBBLE_SAT_RELIABILITY_HIGH</span></code> during each
+predicted pass. This checks the time, location and orbital parameter provisioning on
+top of the radio path validated in the previous stages.</p>
+<p>Expected result: packets are received through the Hubble network during
+the predicted passes.</p>
+</li>
+</ol>
 </section>
 <section id="configuration-notes">
 <h2>Configuration Notes<a class="headerlink" href="#configuration-notes" title="Link to this heading"></a></h2>
