@@ -660,7 +660,7 @@ int ret = hubble_init(saved_counter, master_key);
 <p>This function must be called before any other cryptographic function otherwise the behavior is undefined.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>0 on success, non-zero on error. </p>
+<dd class="field-odd"><p>0 on success, a negative errno value on failure. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -674,13 +674,13 @@ int ret = hubble_init(saved_counter, master_key);
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>key</strong> – A pointer to the encryption key (size: CONFIG_HUBBLE_KEY_SIZE). </p></li>
 <li><p><strong>nonce_counter</strong> – A pointer to the nonce and counter buffer (size: HUBBLE_NONCE_BUFFER_SIZE). </p></li>
-<li><p><strong>data</strong> – A pointer to the input data buffer to be encrypted. </p></li>
+<li><p><strong>data</strong> – A pointer to the input data buffer to be encrypted. May be NULL when <code class="docutils literal notranslate"><span class="pre">len</span></code> is 0. </p></li>
 <li><p><strong>len</strong> – The length of the input data in bytes. </p></li>
 <li><p><strong>output</strong> – A pointer to the output buffer where the encrypted data will be stored. It must be at least the size of the input data in bytes.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Returns 0 on success, or a non-zero error code on failure. </p>
+<dd class="field-even"><p>0 on success, a negative errno value on failure. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -693,13 +693,13 @@ int ret = hubble_init(saved_counter, master_key);
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>key</strong> – The secret key used for CMAC calculation. The size of the key is defined by CONFIG_HUBBLE_KEY_SIZE. </p></li>
-<li><p><strong>data</strong> – Pointer to the input data for which the CMAC is calculated. </p></li>
+<li><p><strong>data</strong> – Pointer to the input data for which the CMAC is calculated. May be NULL when <code class="docutils literal notranslate"><span class="pre">len</span></code> is 0. </p></li>
 <li><p><strong>len</strong> – The length of the input data in bytes. </p></li>
 <li><p><strong>output</strong> – Pointer to the buffer where the CMAC (message authentication code) will be stored. This buffer must be large enough to hold the CMAC value (typically the size of the AES block, 16 bytes).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>0 on success, non-zero on error. </p>
+<dd class="field-even"><p>0 on success, a negative errno value on failure. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -713,13 +713,13 @@ int ret = hubble_init(saved_counter, master_key);
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>key_id</strong> – Buffer holding the identifier of the key used for the CMAC calculation, in the format expected by the crypto provider (for PSA Crypto, a psa_key_id_t). It does not contain key material. </p></li>
-<li><p><strong>data</strong> – Pointer to the input data for which the CMAC is calculated. </p></li>
+<li><p><strong>data</strong> – Pointer to the input data for which the CMAC is calculated. May be NULL when <code class="docutils literal notranslate"><span class="pre">len</span></code> is 0. </p></li>
 <li><p><strong>len</strong> – The length of the input data in bytes. </p></li>
 <li><p><strong>output</strong> – Pointer to the buffer where the CMAC (message authentication code) will be stored. This buffer must be large enough to hold the CMAC value (typically the size of the AES block, 16 bytes). </p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>0 on success, non-zero on error. </p>
+<dd class="field-even"><p>0 on success, a negative errno value on failure. </p>
 </dd>
 </dl>
 </dd></dl>

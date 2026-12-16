@@ -500,6 +500,13 @@ must provide it.</p></li>
 <ul class="simple">
 <li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_key_set()</span></code> accepts <code class="docutils literal notranslate"><span class="pre">NULL</span></code> to clear the key instead of
 returning <code class="docutils literal notranslate"><span class="pre">-EINVAL</span></code>. APIs that need the key fail until a key is set again.</p></li>
+<li><p>The Mbed TLS crypto provider returns negative errno values instead of raw
+Mbed TLS error codes, as the PSA provider already did. The port contract in
+<code class="docutils literal notranslate"><span class="pre">&lt;hubble/port/crypto.h&gt;</span></code> documents negative errno values for every crypto
+function, and custom providers should follow it.</p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_crypto_cmac()</span></code> and <code class="xref c c-func docutils literal notranslate"><span class="pre">hubble_crypto_key_id_cmac()</span></code> accept
+a <code class="docutils literal notranslate"><span class="pre">NULL</span></code> data pointer when the length is <code class="docutils literal notranslate"><span class="pre">0</span></code>. The Mbed TLS provider now
+returns the CMAC of the empty message for it, as the PSA provider did.</p></li>
 </ul>
 </section>
 </section>
