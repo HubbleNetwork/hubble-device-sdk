@@ -4,6 +4,7 @@ build:
   cmake: port/zephyr
   kconfig: port/zephyr/Kconfig
   settings:
+    board_root: port/zephyr/kconfig_root
     snippet_root: port/zephyr/
 
 blobs:
