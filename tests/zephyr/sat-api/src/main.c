@@ -49,7 +49,8 @@ int hubble_sat_board_disable(void)
 	return 0;
 }
 
-static uint8_t _transmission_count;
+/* Successful board transmissions since the last reset */
+static uint16_t _transmission_count;
 static bool _test_hopping = false;
 static int8_t _hopping_info = -1;
 static uint8_t _last_channel = 0;
@@ -62,19 +63,18 @@ static uint8_t _fail_after = 0U;
 
 /* First channel of each successful board transmission */
 static uint8_t _board_channels[_TX_RECORD_MAX];
-static uint8_t _board_tx_count = 0U;
+static uint16_t _board_tx_count = 0U;
 
 #ifdef CONFIG_HUBBLE_SAT_NETWORK_PACKET_SENT_CB
 /* First channel of the frames passed to each callback */
 static uint8_t _sent_cb_channels[_TX_RECORD_MAX];
-static uint8_t _sent_cb_count = 0U;
-static uint8_t _sent_cb_tx_count = 0U;
+static uint16_t _sent_cb_count = 0U;
 static bool _sent_cb_args_ok = true;
 static const struct hubble_sat_packet *_sent_cb_packet = NULL;
 
 void hubble_sat_packet_sent_cb(const struct hubble_sat_packet *packet,
 			       const struct hubble_sat_packet_frames *frames,
-			       uint8_t tx_index, uint8_t tx_count)
+			       uint16_t tx_index)
 {
 	if ((packet == NULL) || (frames == NULL)) {
 		_sent_cb_args_ok = false;
@@ -82,7 +82,7 @@ void hubble_sat_packet_sent_cb(const struct hubble_sat_packet *packet,
 		return;
 	}
 
-	if ((tx_index != _sent_cb_count) || (tx_index >= tx_count)) {
+	if (tx_index != _sent_cb_count) {
 		_sent_cb_args_ok = false;
 	}
 
@@ -91,7 +91,6 @@ void hubble_sat_packet_sent_cb(const struct hubble_sat_packet *packet,
 	}
 
 	_sent_cb_packet = packet;
-	_sent_cb_tx_count = tx_count;
 	_sent_cb_count++;
 }
 
@@ -101,7 +100,6 @@ static void _sent_cb_reset(void)
 	memset(_sent_cb_channels, 0, sizeof(_sent_cb_channels));
 	_board_tx_count = 0U;
 	_sent_cb_count = 0U;
-	_sent_cb_tx_count = 0U;
 	_sent_cb_args_ok = true;
 	_sent_cb_packet = NULL;
 }
@@ -187,7 +185,7 @@ int hubble_sat_board_packet_send(const struct hubble_sat_packet_frames *packet)
 		_last_channel = packet->frame[2].channel;
 	}
 
-	_transmission_count--;
+	_transmission_count++;
 
 	return ret;
 }
@@ -234,6 +232,7 @@ ZTEST(sat_test, test_profile)
 {
 	int err;
 	struct hubble_sat_packet pkt;
+	const struct hubble_sat_transmission_mode *mode;
 
 	/* Packet without data is valid */
 	err = hubble_sat_packet_get(&pkt, NULL, 0);
@@ -243,30 +242,84 @@ ZTEST(sat_test, test_profile)
 	err = hubble_sat_packet_send(NULL, HUBBLE_SAT_RELIABILITY_NORMAL);
 	zassert_not_ok(err);
 
-	/* Sanity check. Invalid reliability */
-	_transmission_count = 16U;
-	err = hubble_sat_packet_send(&pkt, 255);
-	zassert_not_ok(err);
-	/* Checking no transmissions happened. */
-	zassert_equal(16U, _transmission_count);
+	/* Presets are constant objects: they compare by address */
+	mode = HUBBLE_SAT_RELIABILITY_NORMAL;
+	zassert_equal_ptr(mode, HUBBLE_SAT_RELIABILITY_NORMAL);
+	zassert_true(mode != HUBBLE_SAT_RELIABILITY_HIGH);
+	zassert_equal(20000U, mode->interval_ms);
+	zassert_equal(10000U, HUBBLE_SAT_RELIABILITY_HIGH->interval_ms);
+	zassert_equal(UINT16_MAX, mode->tx_count_max);
+	zassert_equal(UINT16_MAX, HUBBLE_SAT_RELIABILITY_HIGH->tx_count_max);
 
-	/* Test no reliability. One time transmission */
-	_transmission_count = 1U;
+	/*
+	 * The port starts a transmission every interval_ms with a random
+	 * offset in [-1s, 1s] while less than 160s have passed since the first
+	 * one. The k-th transmission (zero based) starts between
+	 * k * (interval_ms - 1000) and k * (interval_ms + 1000) ms, which
+	 * bounds the count.
+	 */
+
+	/* RELIABILITY_NONE: one transmission */
+	_transmission_count = 0U;
 	err = hubble_sat_packet_send(&pkt, HUBBLE_SAT_RELIABILITY_NONE);
 	zassert_ok(err);
-	zassert_equal(0, _transmission_count);
+	zassert_equal(1U, _transmission_count);
 
-	/* Test normal reliability  - 8u */
-	_transmission_count = 8U;
+	/* RELIABILITY_NORMAL (20s interval): 8 or 9 transmissions in 160s */
+	_transmission_count = 0U;
 	err = hubble_sat_packet_send(&pkt, HUBBLE_SAT_RELIABILITY_NORMAL);
 	zassert_ok(err);
-	zassert_equal(0, _transmission_count);
+	zassert_between_inclusive(_transmission_count, 8U, 9U);
 
-	/* Test high reliability  - 16u */
-	_transmission_count = 16U;
+	/* RELIABILITY_HIGH (10s interval): 15 to 18 transmissions in 160s */
+	_transmission_count = 0U;
 	err = hubble_sat_packet_send(&pkt, HUBBLE_SAT_RELIABILITY_HIGH);
 	zassert_ok(err);
-	zassert_equal(0, _transmission_count);
+	zassert_between_inclusive(_transmission_count, 15U, 18U);
+
+	/* Application-defined mode (40s interval): 4 or 5 in 160s */
+	_transmission_count = 0U;
+	err = hubble_sat_packet_send(&pkt, &(struct hubble_sat_transmission_mode){
+						   .interval_ms = 40000U,
+						   .tx_count_max = UINT16_MAX,
+					   });
+	zassert_ok(err);
+	zassert_between_inclusive(_transmission_count, 4U, 5U);
+
+	/* 10s interval gives at least 15 transmissions, capped at 5 */
+	_transmission_count = 0U;
+	err = hubble_sat_packet_send(&pkt, &(struct hubble_sat_transmission_mode){
+						   .interval_ms = 10000U,
+						   .tx_count_max = 5U,
+					   });
+	zassert_ok(err);
+	zassert_equal(5U, _transmission_count);
+
+	/* A mode without a cap must fail without transmitting */
+	_transmission_count = 0U;
+	err = hubble_sat_packet_send(&pkt, &(struct hubble_sat_transmission_mode){
+						   .interval_ms = 10000U,
+					   });
+	zassert_equal(err, -EINVAL);
+	zassert_equal(0U, _transmission_count);
+
+	/* An interval under the minimum must fail without transmitting */
+	_transmission_count = 0U;
+	err = hubble_sat_packet_send(&pkt, &(struct hubble_sat_transmission_mode){
+						   .interval_ms = 999U,
+						   .tx_count_max = 5U,
+					   });
+	zassert_equal(err, -EINVAL);
+	zassert_equal(0U, _transmission_count);
+
+	/* Interval longer than 160s -> one transmission */
+	_transmission_count = 0U;
+	err = hubble_sat_packet_send(&pkt, &(struct hubble_sat_transmission_mode){
+						   .interval_ms = 200000U,
+						   .tx_count_max = UINT16_MAX,
+					   });
+	zassert_ok(err);
+	zassert_equal(1U, _transmission_count);
 }
 
 ZTEST(sat_test, test_channel_hopping)
@@ -275,7 +328,6 @@ ZTEST(sat_test, test_channel_hopping)
 	struct hubble_sat_packet pkt;
 
 	_test_hopping = true;
-	_transmission_count = 2;
 
 	/* Packet without data is valid */
 	err = hubble_sat_packet_get(&pkt, NULL, 0);
@@ -309,51 +361,147 @@ ZTEST(sat_test, test_packet_send_from_pass)
 					  NULL);
 	zassert_not_ok(err);
 
-	/* Invalid mode must fail without transmitting */
-	_transmission_count = 8U;
-	err = hubble_sat_packet_pass_send(&pkt, 255, &pass);
-	zassert_not_ok(err);
-	zassert_equal(8U, _transmission_count);
-
 	/* RELIABILITY_NONE is invalid: a single shot does not cover a pass */
 	pass.duration = 160000U;
-	_transmission_count = 1U;
+	_transmission_count = 0U;
 	err = hubble_sat_packet_pass_send(&pkt, HUBBLE_SAT_RELIABILITY_NONE,
 					  &pass);
-	zassert_not_ok(err);
-	zassert_equal(1U, _transmission_count);
+	zassert_equal(err, -EINVAL);
+	zassert_equal(0U, _transmission_count);
 
-	/* RELIABILITY_NORMAL (20s interval): 160s pass -> 8 retries */
-	pass.duration = 160000U;
-	_transmission_count = 8U;
-	err = hubble_sat_packet_pass_send(&pkt, HUBBLE_SAT_RELIABILITY_NORMAL,
+	/* An interval under the minimum must fail without transmitting */
+	pass.duration = 5000U;
+	_transmission_count = 0U;
+	err = hubble_sat_packet_pass_send(&pkt,
+					  &(struct hubble_sat_transmission_mode){
+						  .interval_ms = 999U,
+						  .tx_count_max = 1000U,
+					  },
+					  &pass);
+	zassert_equal(err, -EINVAL);
+	zassert_equal(0U, _transmission_count);
+
+	/*
+	 * Minimum interval: with the random offset the transmissions are 0 to
+	 * 2s apart, so a 5s pass has at least 3.
+	 */
+	_transmission_count = 0U;
+	err = hubble_sat_packet_pass_send(
+		&pkt,
+		&(struct hubble_sat_transmission_mode){
+			.interval_ms = HUBBLE_SAT_TX_INTERVAL_MIN_MS,
+			.tx_count_max = 1000U,
+		},
+		&pass);
+	zassert_ok(err);
+	zassert_true(_transmission_count >= 3U);
+	zassert_true(_transmission_count < 1000U);
+
+	/* Same, capped at 3 */
+	_transmission_count = 0U;
+	err = hubble_sat_packet_pass_send(
+		&pkt,
+		&(struct hubble_sat_transmission_mode){
+			.interval_ms = HUBBLE_SAT_TX_INTERVAL_MIN_MS,
+			.tx_count_max = 3U,
+		},
+		&pass);
+	zassert_ok(err);
+	zassert_equal(3U, _transmission_count);
+
+	/*
+	 * The number of transmissions is not limited to 255: with a 1s
+	 * interval the 300th transmission starts at most 598s after the first.
+	 */
+	pass.duration = 600000U;
+	_transmission_count = 0U;
+	err = hubble_sat_packet_pass_send(&pkt,
+					  &(struct hubble_sat_transmission_mode){
+						  .interval_ms = 1000U,
+						  .tx_count_max = 300U,
+					  },
 					  &pass);
 	zassert_ok(err);
-	zassert_equal(0, _transmission_count);
+	zassert_equal(300U, _transmission_count);
 
-	/* RELIABILITY_HIGH (10s interval): 160s pass -> 16 retries */
-	pass.duration = 160000U;
-	_transmission_count = 16U;
+	/*
+	 * The presets do not limit a pass to 255 transmissions: with HIGH (10s
+	 * interval) the 273rd transmission of a 50 minute pass starts at most
+	 * 2992s after the first, the 335th at least 3006s after it.
+	 */
+	pass.duration = 3000000U;
+	_transmission_count = 0U;
 	err = hubble_sat_packet_pass_send(&pkt, HUBBLE_SAT_RELIABILITY_HIGH,
 					  &pass);
 	zassert_ok(err);
-	zassert_equal(0, _transmission_count);
+	zassert_between_inclusive(_transmission_count, 273U, 334U);
 
-	/* Shorter pass: 40s with NORMAL -> 2 retries, not the fixed 8 */
-	pass.duration = 40000U;
-	_transmission_count = 2U;
+	/* A mode without a cap must fail without transmitting */
+	pass.duration = 160000U;
+	_transmission_count = 0U;
+	err = hubble_sat_packet_pass_send(&pkt,
+					  &(struct hubble_sat_transmission_mode){
+						  .interval_ms = 10000U,
+					  },
+					  &pass);
+	zassert_equal(err, -EINVAL);
+	zassert_equal(0U, _transmission_count);
+
+	/* 160s pass with a 10s interval -> at least 15, capped at 3 */
+	pass.duration = 160000U;
+	_transmission_count = 0U;
+	err = hubble_sat_packet_pass_send(&pkt,
+					  &(struct hubble_sat_transmission_mode){
+						  .interval_ms = 10000U,
+						  .tx_count_max = 3U,
+					  },
+					  &pass);
+	zassert_ok(err);
+	zassert_equal(3U, _transmission_count);
+
+	/* Application-defined mode (40s interval): 160s pass -> 4 or 5 */
+	pass.duration = 160000U;
+	_transmission_count = 0U;
+	err = hubble_sat_packet_pass_send(&pkt,
+					  &(struct hubble_sat_transmission_mode){
+						  .interval_ms = 40000U,
+						  .tx_count_max = UINT16_MAX,
+					  },
+					  &pass);
+	zassert_ok(err);
+	zassert_between_inclusive(_transmission_count, 4U, 5U);
+
+	/* RELIABILITY_NORMAL (20s interval): 160s pass -> 8 or 9 */
+	pass.duration = 160000U;
+	_transmission_count = 0U;
 	err = hubble_sat_packet_pass_send(&pkt, HUBBLE_SAT_RELIABILITY_NORMAL,
 					  &pass);
 	zassert_ok(err);
-	zassert_equal(0, _transmission_count);
+	zassert_between_inclusive(_transmission_count, 8U, 9U);
 
-	/* Pass shorter than one interval -> minimum 1 retry */
+	/* RELIABILITY_HIGH (10s interval): 160s pass -> 15 to 18 */
+	pass.duration = 160000U;
+	_transmission_count = 0U;
+	err = hubble_sat_packet_pass_send(&pkt, HUBBLE_SAT_RELIABILITY_HIGH,
+					  &pass);
+	zassert_ok(err);
+	zassert_between_inclusive(_transmission_count, 15U, 18U);
+
+	/* Shorter pass: 30s with NORMAL -> 2, not the 8 of a 160s window */
+	pass.duration = 30000U;
+	_transmission_count = 0U;
+	err = hubble_sat_packet_pass_send(&pkt, HUBBLE_SAT_RELIABILITY_NORMAL,
+					  &pass);
+	zassert_ok(err);
+	zassert_equal(2U, _transmission_count);
+
+	/* Pass shorter than one interval -> one transmission */
 	pass.duration = 5000U;
-	_transmission_count = 1U;
+	_transmission_count = 0U;
 	err = hubble_sat_packet_pass_send(&pkt, HUBBLE_SAT_RELIABILITY_NORMAL,
 					  &pass);
 	zassert_ok(err);
-	zassert_equal(0, _transmission_count);
+	zassert_equal(1U, _transmission_count);
 }
 
 ZTEST(sat_test, test_packet_sent_cb)
@@ -368,26 +516,27 @@ ZTEST(sat_test, test_packet_sent_cb)
 
 	/* RELIABILITY_NONE: one transmission, one call */
 	_sent_cb_reset();
-	_transmission_count = 1U;
+	_transmission_count = 0U;
 	err = hubble_sat_packet_send(&pkt, HUBBLE_SAT_RELIABILITY_NONE);
 	zassert_ok(err);
-	zassert_equal(0, _transmission_count);
+	zassert_equal(1U, _transmission_count);
 	zassert_equal(1U, _sent_cb_count);
-	zassert_equal(1U, _sent_cb_tx_count);
 	zassert_true(_sent_cb_args_ok);
 	zassert_equal_ptr(&pkt, _sent_cb_packet);
 	zassert_equal(_board_channels[0], _sent_cb_channels[0]);
 
-	/* 30s pass with HIGH (10s interval) -> 3 transmissions, 3 calls */
+	/*
+	 * 25s pass with HIGH (10s interval): the third transmission starts
+	 * within 22s, the fourth after 27s -> 3 transmissions, 3 calls
+	 */
 	_sent_cb_reset();
-	pass.duration = 30000U;
-	_transmission_count = 3U;
+	pass.duration = 25000U;
+	_transmission_count = 0U;
 	err = hubble_sat_packet_pass_send(&pkt, HUBBLE_SAT_RELIABILITY_HIGH,
 					  &pass);
 	zassert_ok(err);
-	zassert_equal(0, _transmission_count);
+	zassert_equal(3U, _transmission_count);
 	zassert_equal(3U, _sent_cb_count);
-	zassert_equal(3U, _sent_cb_tx_count);
 	zassert_true(_sent_cb_args_ok);
 	zassert_equal_ptr(&pkt, _sent_cb_packet);
 
@@ -402,14 +551,13 @@ ZTEST(sat_test, test_packet_sent_cb)
 	_sent_cb_reset();
 	_fail_send = true;
 	_fail_after = 2U;
-	_transmission_count = 3U;
+	_transmission_count = 0U;
 	err = hubble_sat_packet_pass_send(&pkt, HUBBLE_SAT_RELIABILITY_HIGH,
 					  &pass);
 	_fail_send = false;
 	zassert_not_ok(err);
-	zassert_equal(1U, _transmission_count);
+	zassert_equal(2U, _transmission_count);
 	zassert_equal(2U, _sent_cb_count);
-	zassert_equal(3U, _sent_cb_tx_count);
 	zassert_true(_sent_cb_args_ok);
 
 	/* Validate packets and frames before failure */

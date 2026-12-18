@@ -15,6 +15,8 @@
 #endif
 
 #include <errno.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 #include <hubble/sat.h>
 #include <hubble/port/sat_radio.h>
@@ -40,13 +42,30 @@ static inline int16_t _time_offset_get_ms(void)
 	return offset_values[rand_value / 52];
 }
 
+/*
+ * pdMS_TO_TICKS() multiplies in TickType_t and wraps for long delays, so the
+ * ticks are computed in 64 bits and slept in parts that fit in TickType_t.
+ */
+static void _sleep_ms(uint32_t sleep_ms)
+{
+	uint64_t ticks = ((uint64_t)sleep_ms * configTICK_RATE_HZ) / MSEC_PER_SEC;
+
+	while (ticks > 0U) {
+		TickType_t part = (TickType_t)HUBBLE_MIN(
+			ticks, (uint64_t)(portMAX_DELAY / 2U));
+
+		vTaskDelay(part);
+		ticks -= part;
+	}
+}
+
 int hubble_sat_port_packet_send(const struct hubble_sat_packet *packet,
-				uint8_t retries, uint8_t interval_s)
+				uint32_t duration_ms, uint32_t interval_ms,
+				uint16_t tx_count_max)
 {
 	int ret;
-#ifdef CONFIG_HUBBLE_SAT_NETWORK_PACKET_SENT_CB
-	const uint8_t tx_count = retries;
-#endif
+	TickType_t start_ticks;
+	uint16_t tx_index = 0U;
 
 	/* TODO: Should we add a parameter in the API instead of wait forever? */
 	xSemaphoreTake(_sat_freertos_sem, portMAX_DELAY);
@@ -56,8 +75,12 @@ int hubble_sat_port_packet_send(const struct hubble_sat_packet *packet,
 		goto enable_error;
 	}
 
-	while (retries-- > 0) {
+	start_ticks = xTaskGetTickCount();
+
+	while (true) {
 		struct hubble_sat_packet_frames frames = {0};
+		uint64_t elapsed_ms;
+		int64_t sleep_ms;
 
 		ret = hubble_sat_packet_frames_get(packet, &frames);
 		if (ret != 0) {
@@ -70,16 +93,31 @@ int hubble_sat_port_packet_send(const struct hubble_sat_packet *packet,
 		}
 
 #ifdef CONFIG_HUBBLE_SAT_NETWORK_PACKET_SENT_CB
-		hubble_sat_packet_sent_cb(packet, &frames,
-					  (tx_count - retries) - 1U, tx_count);
+		hubble_sat_packet_sent_cb(packet, &frames, tx_index);
 #endif
 
-		if (retries > 0) {
-			uint32_t sleep_ms = HUBBLE_MAX(
-				0, (interval_s * MSEC_PER_SEC) +
-					   (int64_t)_time_offset_get_ms());
-			vTaskDelay(pdMS_TO_TICKS(sleep_ms));
+		tx_index++;
+		if (tx_index >= tx_count_max) {
+			break;
 		}
+
+		/* HUBBLE_MAX() evaluates twice: draw the offset once */
+		sleep_ms = (int64_t)interval_ms + _time_offset_get_ms();
+		sleep_ms = HUBBLE_MAX(0, sleep_ms);
+
+		/* Unsigned subtraction handles a tick count wrap */
+		elapsed_ms = ((uint64_t)(TickType_t)(xTaskGetTickCount() -
+						     start_ticks) *
+			      MSEC_PER_SEC) /
+			     configTICK_RATE_HZ;
+
+		/* The next transmission must start within the duration */
+		if ((elapsed_ms + (uint64_t)sleep_ms) >= duration_ms) {
+			break;
+		}
+
+		/* Shorter than duration_ms here, so it fits in 32 bits */
+		_sleep_ms((uint32_t)sleep_ms);
 	}
 
 end:
