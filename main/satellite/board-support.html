@@ -594,9 +594,9 @@ new SoC selection.</p>
 <section id="espressif-esp32-on-esp-idf">
 <h3>Espressif ESP32 on ESP-IDF<a class="headerlink" href="#espressif-esp32-on-esp-idf" title="Link to this heading"></a></h3>
 <p>The ESP-IDF satellite component currently selects board support when
-<code class="docutils literal notranslate"><span class="pre">IDF_TARGET</span></code> is <code class="docutils literal notranslate"><span class="pre">esp32c6</span></code> or <code class="docutils literal notranslate"><span class="pre">esp32s31</span></code>. The implementation lives in
-<code class="docutils literal notranslate"><span class="pre">port/esp-idf/hubblenetwork-sdk/boards/espressif/radio.c</span></code> and implements the
-same <code class="docutils literal notranslate"><span class="pre">hubble_sat_board_*</span></code> API used by the FreeRTOS satellite port.</p>
+<code class="docutils literal notranslate"><span class="pre">IDF_TARGET</span></code> is <code class="docutils literal notranslate"><span class="pre">esp32c6</span></code>, <code class="docutils literal notranslate"><span class="pre">esp32s3</span></code> or <code class="docutils literal notranslate"><span class="pre">esp32s31</span></code>. The implementation
+lives in <code class="docutils literal notranslate"><span class="pre">port/esp-idf/hubblenetwork-sdk/boards/espressif/radio.c</span></code> and
+implements the same <code class="docutils literal notranslate"><span class="pre">hubble_sat_board_*</span></code> API used by the FreeRTOS satellite port.</p>
 <p>To support another ESP-IDF target that is close to an existing one, add its
 <code class="docutils literal notranslate"><span class="pre">CONFIG_IDF_TARGET_*</span></code> radio parameters to <code class="docutils literal notranslate"><span class="pre">esp_sat_radio_config.h</span></code>. If the
 implementation differs significantly, add a new directory under
