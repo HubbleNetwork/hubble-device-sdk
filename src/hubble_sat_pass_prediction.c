@@ -1069,7 +1069,11 @@ int hubble_sat_next_pass_region_get(
 
 int hubble_sat_min_elevation_angle_set(uint8_t angle)
 {
-	if ((angle < 30U) || (angle > 90U)) {
+	/* Only a pass straight overhead reaches 90 degrees. The longitude
+	 * tolerance for it is zero, so no crossing ever matches and the pass
+	 * search never ends.
+	 */
+	if ((angle < 30U) || (angle > 89U)) {
 		return -EINVAL;
 	}
 
