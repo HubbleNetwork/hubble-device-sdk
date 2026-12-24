@@ -37,9 +37,11 @@ extern "C" {
 struct hubble_sat_orbital_params {
 	/** Reference epoch time (seconds since Unix epoch) */
 	uint64_t t0;
-	/** Mean motion at epoch (radians per second) */
+	/** Mean motion at epoch (orbits per second, about 1.75e-4 for a
+	 *  95-minute orbit)
+	 */
 	double n0;
-	/** Rate of change of mean motion (radians per second^2) */
+	/** Rate of change of mean motion (orbits per second^2) */
 	double ndot;
 	/** Right ascension of ascending node at epoch (radians) */
 	double raan0;
