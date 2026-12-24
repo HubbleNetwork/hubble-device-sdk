@@ -5,6 +5,8 @@
  */
 
 #include <hubble/sat/pass_prediction.h>
+
+#include <math.h>
 #include <zephyr/types.h>
 #include <zephyr/ztest.h>
 
@@ -221,6 +223,44 @@ ZTEST(satellite_pass_prediction_test,
 				TRANSMISSION_PERIOD_SINGLE_PACKET) *
 				       MSEC_PER_SEC,
 			       PASS_PREDICTION_DELTA * MSEC_PER_SEC);
+	}
+}
+
+/*
+ * A position or region that no crossing can match must be rejected instead of
+ * searched forever.
+ */
+ZTEST(satellite_pass_prediction_test,
+      test_satellite_pass_prediction_invalid_position)
+{
+	static const struct hubble_sat_device_pos bad_pos[] = {
+		{NAN, 0.0},  {47.0, NAN},   {47.0, INFINITY},
+		{90.5, 0.0}, {-120.0, 0.0},
+	};
+	static const struct hubble_sat_device_region bad_region[] = {
+		{1.0, 30.0, -45.0, 0.0}, {1.0, 30.0, -45.0, -10.0},
+		{1.0, 30.0, -45.0, NAN}, {1.0, -30.0, -45.0, 50.0},
+		{1.0, NAN, -45.0, 50.0}, {NAN, 30.0, -45.0, 50.0},
+		{1.0, 30.0, NAN, 50.0},  {95.0, 30.0, -45.0, 50.0},
+	};
+	struct hubble_sat_pass_info next_pass;
+	int ret;
+
+	ret = hubble_sat_satellites_set(&orbit, 1);
+	zassert_equal(ret, 0, NULL);
+
+	for (size_t i = 0; i < ARRAY_SIZE(bad_pos); i++) {
+		ret = hubble_sat_next_pass_get(
+			results[0].start_time * MSEC_PER_SEC, &bad_pos[i],
+			&next_pass);
+		zassert_equal(ret, -EINVAL, "position %zu: got %d", i, ret);
+	}
+
+	for (size_t i = 0; i < ARRAY_SIZE(bad_region); i++) {
+		ret = hubble_sat_next_pass_region_get(
+			region_results[0].start_time * MSEC_PER_SEC,
+			&bad_region[i], &next_pass);
+		zassert_equal(ret, -EINVAL, "region %zu: got %d", i, ret);
 	}
 }
 
