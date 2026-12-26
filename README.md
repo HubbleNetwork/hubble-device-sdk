@@ -6,6 +6,8 @@ Add global connectivity to your device using its Bluetooth® chip.
 
 The SDK encodes your data into Bluetooth Low Energy (BLE) advertisements that use the Hubble Service UUID. Hubble's Terrestrial Network of 90M+ gateways pick up these packets and deliver your custom payload and device location data to your backend via API.
 
+For devices beyond terrestrial coverage, the SDK can also send custom encrypted payloads directly to Hubble's Satellite Network on supported radios.
+
 No cellular modem. No SIM card. No gateway hardware to deploy. Just integrate the **Hubble Device SDK** with your firmware.
 
 ## Supported Platforms
