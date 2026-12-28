@@ -11,13 +11,16 @@ Simple application to advertise data through Hubble BLE Network.
 
 import argparse
 import base64
+import sys
 
 from bitstring import BitArray
 from Crypto.Cipher import AES
 from Crypto.Hash import CMAC
 from Crypto.Protocol.KDF import SP800_108_Counter
 
-HUBBLE_AES_KEY_SIZE = 32
+# The SDK derives every key with the size of the master key (CONFIG_HUBBLE_KEY_SIZE):
+# 16 bytes for AES-128, 32 bytes for AES-256
+HUBBLE_AES_KEY_SIZES = (16, 32)
 HUBBLE_AES_NONCE_SIZE = 12
 HUBBLE_DEVICE_ID_SIZE = 4
 HUBBLE_AES_TAG_SIZE = 4
@@ -37,24 +40,22 @@ def generate_kdf_key(key: bytes, key_size: int, label: str, context: int) -> byt
 
 
 def get_device_id(master_key: bytes, time_counter: int) -> int:
-    device_key = generate_kdf_key(master_key, HUBBLE_AES_KEY_SIZE, 'DeviceKey', time_counter)
+    device_key = generate_kdf_key(master_key, len(master_key), 'DeviceKey', time_counter)
     device_id = generate_kdf_key(device_key, HUBBLE_DEVICE_ID_SIZE, 'DeviceID', 0)
 
     return int.from_bytes(device_id, byteorder='big')
 
 
 def get_nonce(master_key: bytes, time_counter: int, counter: int) -> bytes:
-    nonce_key = generate_kdf_key(master_key, HUBBLE_AES_KEY_SIZE, "NonceKey", time_counter)
+    nonce_key = generate_kdf_key(master_key, len(master_key), "NonceKey", time_counter)
 
     return generate_kdf_key(nonce_key, HUBBLE_AES_NONCE_SIZE, "Nonce", counter)
 
 
 def get_encryption_key(master_key: bytes, time_counter: int, counter: int) -> bytes:
-    encryption_key = generate_kdf_key(
-        master_key, HUBBLE_AES_KEY_SIZE, "EncryptionKey", time_counter
-    )
+    encryption_key = generate_kdf_key(master_key, len(master_key), "EncryptionKey", time_counter)
 
-    return generate_kdf_key(encryption_key, HUBBLE_AES_KEY_SIZE, 'Key', counter)
+    return generate_kdf_key(encryption_key, len(master_key), 'Key', counter)
 
 
 def get_auth_tag(key: bytes, ciphertext: bytes) -> bytes:
@@ -148,6 +149,8 @@ def main() -> None:
             key = bytearray(base64.b64decode(key))
 
     master_key = bytes(key)
+    if len(master_key) not in HUBBLE_AES_KEY_SIZES:
+        sys.exit(f"error: {args.master_key}: the key is {len(master_key)} bytes, expected 16 or 32")
 
     # Determine time counter
     if args.time_counter is not None:
