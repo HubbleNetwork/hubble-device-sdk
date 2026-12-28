@@ -77,9 +77,12 @@ def key_material(key: str, key_bits: int) -> bytes:
 @click.option("--key", required=True, help="Key material, base64 encoded")
 @click.option(
     "--key-bits",
-    type=click.Choice([128, 256]),
-    default=256,
+    # Click before 8.2 compares the choices with the string given on the command line,
+    # so integer choices never match there: take strings and convert
+    type=click.Choice(["128", "256"]),
+    default="256",
     show_default=True,
+    callback=lambda _ctx, _param, value: int(value),
     help="AES key size in bits",
 )
 @click.option(
