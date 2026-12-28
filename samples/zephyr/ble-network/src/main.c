@@ -34,7 +34,8 @@ static uint8_t master_key[CONFIG_HUBBLE_KEY_SIZE];
 static uint64_t unix_time;
 static int sum;
 static int chunk_element;
-static char chunk[2];
+/* Two hex digits and the terminator strtoul() needs */
+static char chunk[3];
 static uint16_t app_adv_uuids = HUBBLE_BLE_UUID;
 static struct bt_data app_ad[2] = {
 	BT_DATA(BT_DATA_UUID16_ALL, &app_adv_uuids, sizeof(app_adv_uuids)),
@@ -48,57 +49,67 @@ static inline bool is_hexchar(uint8_t data)
 	       (data >= 0x61 && data <= 0x66) || (data >= 0x41 && data <= 0x46);
 }
 
+#define CHAR_CAN 0x18 /* ctrl-x */
+#define CHAR_DC1 0x11 /* ctrl-q */
+
 static void bypass_cb(const struct shell *sh, uint8_t *recv, size_t len,
 		      void *user_data)
 {
-	bool escape = false;
-	static uint8_t tail;
-	uint8_t byte;
+	/* Last character seen, the escape sequence can span two chunks */
+	static uint8_t prev;
 
-#define CHAR_CAN 0x18
-#define CHAR_DC1 0x11
-	if (tail == CHAR_CAN && recv[0] == CHAR_DC1) {
-		escape = true;
-	} else {
-		for (int i = 0; i < (len - 1); i++) {
-			if (recv[i] == CHAR_CAN && recv[i + 1] == CHAR_DC1) {
-				escape = true;
-				break;
+	ARG_UNUSED(user_data);
+
+	/* A chunk can hold many characters: when the key is sent in one go,
+	 * every character of it arrives here, along with the escape.
+	 */
+	for (size_t i = 0; i < len; i++) {
+		uint8_t c = recv[i];
+
+		if ((prev == CHAR_CAN) && (c == CHAR_DC1)) {
+			prev = 0U;
+			shell_set_bypass(sh, NULL, NULL);
+
+			if (sum != sizeof(master_key)) {
+				shell_print(sh,
+					    "Expected %d key bytes, got %d. "
+					    "Run key again.",
+					    (int)sizeof(master_key), sum);
+				return;
 			}
+
+			shell_print(sh, "Number of bytes read: %d", sum);
+			k_sem_give(&key_sem);
+
+			return;
+		}
+		prev = c;
+
+		if (!is_hexchar(c)) {
+			continue;
+		}
+
+		/* The key buffer is full, drop everything else. */
+		if (sum >= sizeof(master_key)) {
+			prev = 0U;
+			shell_print(sh, "Given key is too big !");
+			shell_set_bypass(sh, NULL, NULL);
+			return;
+		}
+
+		chunk[chunk_element] = (char)c;
+		chunk_element++;
+
+		if (chunk_element == 2) {
+			master_key[sum] = (uint8_t)strtoul(chunk, NULL, 16);
+			sum++;
+			chunk_element = 0;
 		}
 	}
+}
+
 #undef CHAR_CAN
 #undef CHAR_DC1
-
-	if (escape) {
-		shell_print(sh, "Number of bytes read: %d", sum);
-		shell_set_bypass(sh, NULL, NULL);
-		k_sem_give(&key_sem);
-
-		return;
-	}
-
-	/* The key buffer is full, drop everything else. */
-	if (sum >= sizeof(master_key)) {
-		shell_print(sh, "Given key is too big !");
-		shell_set_bypass(sh, NULL, NULL);
-		return;
-	}
-
-	tail = recv[len - 1];
-
-	if (is_hexchar(*recv)) {
-		chunk[chunk_element] = *recv;
-		chunk_element++;
-	}
-
-	if (chunk_element == 2) {
-		byte = (uint8_t)strtoul(chunk, NULL, 16);
-		master_key[sum] = byte;
-		sum++;
-		chunk_element = 0;
-	}
-}
 
 static int cmd_key(const struct shell *sh, size_t argc, char **argv, void *data)
 {
