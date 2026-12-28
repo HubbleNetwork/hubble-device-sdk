@@ -193,6 +193,12 @@ async def fetch_orb_params() -> list[OrbitalParams]:
         except (KeyError, ValueError) as e:
             log.warning("Failed to parse orbital params for sat %s: %s", sat_id, e)
 
+    # Without orbital parameters the device cannot predict a pass, and the samples stop
+    # when hubble_sat_next_pass_get() fails, so do not provision it with none.
+    if not results:
+        detail = f" for satellite IDs {sorted(target_ids)}" if target_ids else ""
+        raise RuntimeError(f"no orbital parameters available{detail}")
+
     log.info("Fetched orbital params for %d satellites", len(results))
     return results
 
