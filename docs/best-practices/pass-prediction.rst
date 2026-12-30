@@ -128,7 +128,10 @@ absorb clock drift (see `Time, Drift, and the Search Start`_).
 Return values:
 
 * ``0`` — a pass was found and ``pass`` is populated.
-* ``-EINVAL`` — a required pointer argument was ``NULL``.
+* ``-EINVAL`` — a required pointer argument was ``NULL``, or the position is not
+  on Earth: a latitude outside [-90, 90] or a non-finite coordinate. For a region,
+  a negative latitude range or a longitude range that is not positive is also
+  rejected.
 * ``-ENOENT`` — no satellites are registered, or no qualifying pass was found.
 
 Selecting the Minimum Elevation Angle

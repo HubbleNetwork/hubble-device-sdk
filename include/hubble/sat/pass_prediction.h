@@ -139,10 +139,14 @@ int hubble_sat_satellites_set(
  * given location, based on satellites orbital parameters
  * and the device's location.
  *
- * @param t Current time or the time to start the calculation (milliseconds since Unix epoch).
+ * @param t Current time or the time to start the calculation (milliseconds
+ * since Unix epoch).
  * @param pos Pointer to the device's location.
  * @param pass The next satellite pass in case of success.
- * @return 0 on success or a negative value in case of error.
+ * @retval 0 on success.
+ * @retval -EINVAL if @p pos or @p pass is NULL, or @p pos is not a position
+ *         on Earth: a latitude outside [-90, 90] or a non-finite coordinate.
+ * @retval -ENOENT if no satellites are configured or no pass is found.
  */
 int hubble_sat_next_pass_get(uint64_t t, const struct hubble_sat_device_pos *pos,
 			     struct hubble_sat_pass_info *pass);
@@ -154,10 +158,16 @@ int hubble_sat_next_pass_get(uint64_t t, const struct hubble_sat_device_pos *pos
  * rectangular geographic region defined by latitude and longitude
  * bounds, based on satellites orbital parameters.
  *
- * @param t Current time or the time to start the calculation (milliseconds since Unix epoch).
+ * @param t Current time or the time to start the calculation (milliseconds
+ * since Unix epoch).
  * @param region Pointer to the geographic region definition.
  * @param pass The next satellite pass in case of success.
- * @return 0 on success or a negative value in case of error.
+ * @retval 0 on success.
+ * @retval -EINVAL if @p region or @p pass is NULL, or @p region is not a
+ *         region on Earth: a center latitude outside [-90, 90], a negative
+ *         latitude range, a longitude range that is not positive, or a
+ *         non-finite value.
+ * @retval -ENOENT if no satellites are configured or no pass is found.
  */
 int hubble_sat_next_pass_region_get(
 	uint64_t t, const struct hubble_sat_device_region *region,

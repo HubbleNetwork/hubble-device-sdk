@@ -695,6 +695,15 @@ static int _pass_get(const struct hubble_sat_orbital_params *orbit, uint64_t t,
 	return 0;
 }
 
+/* The pass search only ends for a position on Earth. With a latitude outside
+ * [-90, 90] or a non-finite coordinate, no crossing ever matches and the
+ * search keeps going.
+ */
+static bool _position_valid(double lat, double lon)
+{
+	return isfinite(lon) && (lat >= -90.0) && (lat <= 90.0);
+}
+
 int hubble_sat_satellites_set(
 	const struct hubble_sat_orbital_params *const satellites, size_t count)
 {
@@ -832,6 +841,12 @@ int hubble_sat_next_pass_get(uint64_t t, const struct hubble_sat_device_pos *pos
 		return -EINVAL;
 	}
 
+	if (!_position_valid(pos->lat, pos->lon)) {
+		HUBBLE_LOG_WARNING(
+			"Hubble Satellite next pass get: invalid position");
+		return -EINVAL;
+	}
+
 	if (_satellites_count == 0) {
 		HUBBLE_LOG_WARNING("Hubble Satellite next pass get: no "
 				   "satellites configured");
@@ -917,6 +932,17 @@ int hubble_sat_next_pass_region_get(
 	if ((region == NULL) || (pass == NULL)) {
 		HUBBLE_LOG_WARNING("Hubble Satellite next pass region get: "
 				   "invalid arguments");
+		return -EINVAL;
+	}
+
+	/* A zero, negative or non-finite longitude range never matches a
+	 * crossing either.
+	 */
+	if (!_position_valid(region->lat_mid, region->lon_mid) ||
+	    !isfinite(region->lat_range) || (region->lat_range < 0.0) ||
+	    !isfinite(region->lon_range) || (region->lon_range <= 0.0)) {
+		HUBBLE_LOG_WARNING("Hubble Satellite next pass region get: "
+				   "invalid region");
 		return -EINVAL;
 	}
 

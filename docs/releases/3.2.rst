@@ -76,3 +76,8 @@ API Changes
 - :c:func:`hubble_crypto_cmac` and :c:func:`hubble_crypto_key_id_cmac` accept
   a ``NULL`` data pointer when the length is ``0``. The Mbed TLS provider now
   returns the CMAC of the empty message for it, as the PSA provider did.
+
+- :c:func:`hubble_sat_next_pass_get` and :c:func:`hubble_sat_next_pass_region_get`
+  return ``-EINVAL`` for a position or region the pass search cannot handle: a
+  latitude outside [-90, 90], a non-finite coordinate, a negative latitude range
+  or a longitude range that is not positive. They used to search forever.
