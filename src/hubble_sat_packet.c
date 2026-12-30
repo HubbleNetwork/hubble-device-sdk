@@ -267,6 +267,20 @@ int hubble_sat_packet_get(struct hubble_sat_packet *packet, const void *payload,
 		return -EINVAL;
 	}
 
+	/* Check the length before taking a sequence number, so a rejected
+	 * payload does not use up one of the values left for this time
+	 * counter period.
+	 */
+	ret = _packet_payload_size_get(length);
+	if (ret < 0) {
+		HUBBLE_LOG_WARNING("Invalid satellite payload size %zu bytes "
+				   "(valid sizes: 0, 4, 9, 13)",
+				   length);
+		return ret;
+	}
+
+	payload_len = ret;
+
 	if (hubble_internal_key_get() == NULL) {
 		HUBBLE_LOG_WARNING("Key not set");
 		return -EINVAL;
@@ -292,15 +306,6 @@ int hubble_sat_packet_get(struct hubble_sat_packet *packet, const void *payload,
 		return _ret;                                                   \
 	}
 
-	ret = _packet_payload_size_get(length);
-	if (ret < 0) {
-		HUBBLE_LOG_WARNING("Invalid satellite payload size %zu bytes "
-				   "(valid sizes: 0, 4, 9, 13)",
-				   length);
-		return ret;
-	}
-
-	payload_len = ret;
 	/* Packet payload now. */
 	ret = hubble_internal_device_id_get((uint8_t *)&eid, sizeof(eid),
 					    time_counter);

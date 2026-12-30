@@ -97,8 +97,11 @@ struct hubble_sat_packet_frames {
  *                 supported sizes: 0, 4, 9, or 13 bytes.
  *
  * @retval 0       On success.
- * @retval -EINVAL If any of the input parameters are invalid.
- * @retval -ENOMEM If the payload length exceeds the maximum allowed size.
+ * @retval -EINVAL If any of the input parameters are invalid, including a
+ *                 @p length that is not one of the supported sizes. A
+ *                 rejected call does not use a sequence number.
+ * @retval -EPERM  If the nonce reuse check finds no unused sequence number
+ *                 left for the current time counter period.
  */
 int hubble_sat_packet_get(struct hubble_sat_packet *packet, const void *payload,
 			  size_t length);

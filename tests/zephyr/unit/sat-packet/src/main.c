@@ -26,9 +26,12 @@
 
 /* Sequence counter override (CONFIG_HUBBLE_NETWORK_SEQUENCE_NONCE_CUSTOM). */
 static uint16_t test_seq_override;
+static unsigned int test_seq_calls;
 
 uint16_t hubble_sequence_counter_get(void)
 {
+	test_seq_calls++;
+
 	return test_seq_override;
 }
 
@@ -183,6 +186,9 @@ ZTEST(sat_packet_test, test_packet_length_table)
  * Only 0, 4, 9 and 13 byte payloads are supported. Both of the switches that
  * map a payload length (size and ECC) must reject everything else; letting an
  * unsupported length through is what f329e45 originally set out to fix.
+ *
+ * A rejected payload must not take a sequence number: the BLE and satellite
+ * paths share the values left for the time counter period.
  */
 ZTEST(sat_packet_test, test_packet_invalid_length)
 {
@@ -194,10 +200,13 @@ ZTEST(sat_packet_test, test_packet_invalid_length)
 			continue;
 		}
 
+		test_seq_calls = 0U;
 		ret = packet_get(&packet, 20000U, 0U, test_payload, len);
 		zassert_equal(ret, -EINVAL,
 			      "payload_len=%zu should be rejected, got %d", len,
 			      ret);
+		zassert_equal(test_seq_calls, 0U,
+			      "payload_len=%zu took a sequence number", len);
 	}
 }
 
@@ -221,6 +230,7 @@ ZTEST(sat_packet_test, test_packet_null_args)
 static void *sat_packet_test_setup(void)
 {
 	test_seq_override = 0;
+	test_seq_calls = 0U;
 
 	return NULL;
 }
