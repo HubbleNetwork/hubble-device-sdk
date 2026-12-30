@@ -181,6 +181,34 @@ ZTEST(satellite_pass_prediction_test, test_satellite_pass_prediction_invalid)
 	zassert_equal(ret, -EINVAL, NULL);
 }
 
+/*
+ * Only a pass straight overhead reaches 90 degrees, which the search cannot
+ * find, so the setter must reject it. 89 degrees still finds passes.
+ */
+ZTEST(satellite_pass_prediction_test,
+      test_satellite_pass_prediction_max_elevation_angle)
+{
+	struct hubble_sat_pass_info next_pass;
+	int ret;
+
+	ret = hubble_sat_satellites_set(&orbit, 1);
+	zassert_equal(ret, 0, NULL);
+
+	zassert_equal(hubble_sat_min_elevation_angle_set(90), -EINVAL, NULL);
+	zassert_equal(hubble_sat_min_elevation_angle_set(29), -EINVAL, NULL);
+
+	zassert_ok(hubble_sat_min_elevation_angle_set(89), NULL);
+	ret = hubble_sat_next_pass_get(results[0].start_time * MSEC_PER_SEC,
+				       &(results[0].pos), &next_pass);
+	zassert_ok(ret, "no pass found with an 89 degree minimum: %d", ret);
+	zassert_true(next_pass.max_elevation_angle >= 89.0,
+		     "max elevation %f below the minimum",
+		     next_pass.max_elevation_angle);
+
+	/* Restore the suite setting for the other tests */
+	zassert_ok(hubble_sat_min_elevation_angle_set(30), NULL);
+}
+
 struct test_region_result {
 	struct hubble_sat_device_region region;
 	uint64_t start_time;

@@ -65,6 +65,11 @@ API Additions
 API Changes
 ***********
 
+- :c:func:`hubble_sat_min_elevation_angle_set` accepts [30, 89] instead of
+  [30, 90]. With 90 degrees, :c:func:`hubble_sat_next_pass_get` and
+  :c:func:`hubble_sat_next_pass_region_get` never returned, since only a pass
+  straight overhead reaches that elevation.
+
 - :c:func:`hubble_key_set` accepts ``NULL`` to clear the key instead of
   returning ``-EINVAL``. APIs that need the key fail until a key is set again.
 

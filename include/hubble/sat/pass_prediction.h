@@ -173,11 +173,12 @@ int hubble_sat_next_pass_region_get(
  *
  * Raising the angle restricts results to higher, closer passes (typically better
  * link quality) at the cost of fewer reported passes. The default minimum
- * elevation angle is 45 degrees.
+ * elevation angle is 45 degrees. 90 degrees is not accepted: only a pass
+ * straight overhead reaches it, and the pass search cannot find one.
  *
- * @param angle Minimum elevation angle in degrees. Must be in the range [30, 90].
+ * @param angle Minimum elevation angle in degrees. Must be in the range [30, 89].
  * @return 0 on success.
- * @retval -EINVAL if @p angle is outside the range [30, 90].
+ * @retval -EINVAL if @p angle is outside the range [30, 89].
  */
 int hubble_sat_min_elevation_angle_set(uint8_t angle);
 

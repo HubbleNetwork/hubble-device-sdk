@@ -137,7 +137,8 @@ Selecting the Minimum Elevation Angle
 :c:func:`hubble_sat_min_elevation_angle_set` sets the elevation threshold a pass
 must reach at culmination to be reported. Passes whose peak elevation falls below
 it are skipped entirely. The default is **45 degrees**; the accepted range is
-**[30, 90]**.
+**[30, 89]**. Only a pass straight overhead reaches 90 degrees, and the pass
+search cannot find one, so 90 is rejected with ``-EINVAL``.
 
 .. code-block:: c
 
