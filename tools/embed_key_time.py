@@ -6,7 +6,11 @@
 
 import argparse
 import base64
+import sys
 import time
+
+# CONFIG_HUBBLE_KEY_SIZE is either 16 (AES-128) or 32 (AES-256) bytes
+VALID_KEY_SIZES = (16, 32)
 
 KEY_TEMPLATE = """
 /*
@@ -27,11 +31,38 @@ static uint64_t unix_time = {unix_time};
 """
 
 
+def check_key_size(key: str, key_data: bytearray, encoded: bool) -> None:
+    """
+    Exit with an error unless the key is 16 or 32 bytes long.
+
+    A shorter key would be zero-padded to CONFIG_HUBBLE_KEY_SIZE in key.c
+    without any warning, so the device would run with a wrong key.
+    """
+    if len(key_data) in VALID_KEY_SIZES:
+        return
+
+    hint = ""
+    if not encoded:
+        try:
+            decoded = base64.b64decode(bytes(key_data).strip(), validate=True)
+            if len(decoded) in VALID_KEY_SIZES:
+                hint = " The file holds a base64 encoded key: pass -b."
+        except ValueError:
+            pass
+
+    sys.exit(f"error: {key}: the key is {len(key_data)} bytes, expected 16 or 32.{hint}")
+
+
 def provision_data(key: str, encoded: bool, path: str, dry: bool) -> None:
     with open(key, "rb") as f:
         key_data = bytearray(f.read())
         if encoded:
-            key_data = bytearray(base64.b64decode(key_data))
+            try:
+                key_data = bytearray(base64.b64decode(key_data))
+            except ValueError as e:
+                sys.exit(f"error: {key}: not a base64 encoded key ({e})")
+
+    check_key_size(key, key_data, encoded)
 
     key_hex = "{" + ", ".join([hex(x) for x in key_data]) + "}"
     unix_time_ms = str(int(time.time() * 1000))
