@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2024 Hubble Network, Inc.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 #include <psa/crypto.h>
 
 #include <errno.h>

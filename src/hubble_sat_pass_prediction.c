@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2025 Hubble Network, Inc.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 #include <hubble/sat/pass_prediction.h>
 #include <hubble/port/sys.h>
 
